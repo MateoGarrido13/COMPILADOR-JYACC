@@ -1,0 +1,44 @@
+{{ TP4d/Tema 25: copia estructural inválida por diferencia de tipos y orden. Clase a con 3 atributos ulongint (var_1, var_2, var_3). Clase b con 3 atributos mismos nombres pero var_2 es doublef (var_1 ulongint, var_2 doublef, var_3 ulongint). La asignacion b := a es invalida porque var_2 difiere de tipo (regla D4). Clase c hereda de a y agrega var_4 doublef (4 atributos: ulongint, ulongint, ulongint, doublef). Clase d hereda de b y agrega var_4 ulongint (4 atributos: ulongint, doublef, ulongint, ulongint). Aunque c y d tienen la misma cantidad de atributos y los mismos tipos en conjunto, el orden difiere (c: ul,ul,ul,df; d: ul,df,ul,ul), por lo que la asignacion d := c es invalida por regla D4. }}
+prog
+class a
+begin
+    ulongint var_1;
+    ulongint var_2;
+    ulongint var_3;
+end;
+class b
+begin
+    ulongint var_1;
+    doublef var_2;
+    ulongint var_3;
+end;
+a objA;
+b objB;
+begin
+    objA.var_1 := 1$ul;
+    objA.var_2 := 2$ul;
+    objA.var_3 := 3$ul;
+    objB := objA;
+    pout({ok});
+end
+
+class c
+begin
+    extends a;
+    doublef var_4;
+end;
+class d
+begin
+    extends b;
+    ulongint var_4;
+end;
+c objC;
+d objD;
+begin
+    objC.var_1 := 1$ul;
+    objC.var_2 := 2$ul;
+    objC.var_3 := 3$ul;
+    objC.var_4 := 4.0;
+    objD := objC;
+    pout({ok});
+end

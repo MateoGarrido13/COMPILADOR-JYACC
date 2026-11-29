@@ -1,0 +1,26 @@
+{{ TP4d/Tema 25: copia estructural inválida entre clases que heredan de la misma base pero con distinta cantidad de atributos. Clase a con 1 atributo (a1). Clase b hereda de a y agrega 2 atributos propios (total 3: a1, b2, b3). Clase c hereda de a y agrega 1 atributo propio (total 2: a1, c2). Como b y c no tienen la misma cantidad de atributos (3 vs 2), la asignacion c := b es invalida por incompatibilidad estructural (regla D4). }}
+prog
+class a
+begin
+    ulongint a1;
+end;
+class b
+begin
+    extends a;
+    ulongint b2;
+    ulongint b3;
+end;
+class c
+begin
+    extends a;
+    ulongint c2;
+end;
+b objB;
+c objC;
+begin
+    objB.a1 := 1$ul;
+    objB.b2 := 2$ul;
+    objB.b3 := 3$ul;
+    objC := objB;
+    pout({ok});
+end

@@ -1,0 +1,33 @@
+{{ TP4d/Tema 25: copia estructural válida entre clases con 4 atributos cada una. Clase c con 2 atributos, clase b hereda de c y agrega 2 atributos propios (total 4: c1, c2, b3, b4). Clase a (sin herencia) con 4 atributos (a1, a2, a3, a4). Como ambas tienen la misma cantidad y orden de tipos (4 ulongint), la asignacion b := a es valida por compatibilidad estructural (COPY). }}
+prog
+class c
+begin
+    ulongint c1;
+    ulongint c2;
+end;
+class b
+begin
+    extends c;
+    ulongint b3;
+    ulongint b4;
+end;
+class a
+begin
+    ulongint a1;
+    ulongint a2;
+    ulongint a3;
+    ulongint a4;
+end;
+a objA;
+b objB;
+begin
+    objA.a1 := 1$ul;
+    objA.a2 := 2$ul;
+    objA.a3 := 3$ul;
+    objA.a4 := 4$ul;
+    objB := objA;
+    pout(objB.c1);
+    pout(objB.c2);
+    pout(objB.b3);
+    pout(objB.b4);
+end
