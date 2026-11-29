@@ -1,0 +1,7 @@
+{{ Chequeo runtime 5.b: suma ulongint que genera overflow. a := 4294967290$ul + 10$ul excede el maximo de ulongint (4294967295). Se espera que en tiempo de ejecución se detecte el overflow y se emita el mensaje de error correspondiente, sin continuar la ejecución del programa. }}
+prog
+ulongint a;
+begin
+    a := 4294967290$ul + 10$ul;
+    pout({error});
+end

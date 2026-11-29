@@ -1,0 +1,10 @@
+{{ Chequeo runtime 5.b: suma combinada de ulongint que genera overflow intermedio. Se suman tres valores donde el resultado parcial ya excede el rango. Se espera que se detecte el overflow y se informe el error en tiempo de ejecución. }}
+prog
+ulongint a, b, c, r;
+begin
+    a := 2000000000$ul;
+    b := 2000000000$ul;
+    c := 1000000000$ul;
+    r := a + b + c;
+    pout({error});
+end
