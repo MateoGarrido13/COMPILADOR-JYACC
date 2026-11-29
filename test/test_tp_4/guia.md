@@ -198,8 +198,8 @@ compilador.exe test\chequeos_ejecucion\b_suma_ulongint\03_suma_literal_desborda.
 Cada invocación genera el `.asm` al lado del `.txt`. Para obtener `.obj` y `.exe`:
 
 ```bat
-C:\masm32\bin\ml.exe /c /coff /nologo test\semantica\estructuras\01_repeat_simple.asm
-C:\masm32\bin\link.exe /nologo /SUBSYSTEM:CONSOLE test\semantica\estructuras\01_repeat_simple.obj
+C:\masm32\bin\ml.exe /c /coff /nologo /Fotest\semantica\estructuras\01_repeat_simple.obj test\semantica\estructuras\01_repeat_simple.asm
+C:\masm32\bin\link.exe /nologo /SUBSYSTEM:CONSOLE /OUT:test\semantica\estructuras\01_repeat_simple.exe test\semantica\estructuras\01_repeat_simple.obj
 test\semantica\estructuras\01_repeat_simple.exe
 ```
 

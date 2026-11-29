@@ -16,7 +16,7 @@ Este es el procedimiento completo de uso de la entrega. **No hace falta compilar
 
 - Windows.
 - MASM32 instalado en `C:\masm32` (`ml.exe`, `link.exe`, `masm32rt.inc`, `msvcrt.lib`, `kernel32.lib`).
-- `compilador.exe` en la carpeta de trabajo (o agregada al `PATH`).
+- `compilador.exe` en la carpeta de trabajo.
 - El JRE portátil incluido en `jre/`; el `.exe` lo usa automáticamente. No instalar Java.
 - Archivo fuente `.txt` codificado en UTF-8.
 
@@ -32,13 +32,15 @@ compilador.exe test\tp2\generales\aritmetica.txt
 
 El compilador escribe `test\tp2\generales\aritmetica.asm`, al lado del fuente. Si el fuente tiene errores léxicos, sintácticos o semánticos, **no se genera el `.asm`**; primero hay que corregir esos errores.
 
+El compilador genera únicamente el `.asm`. El `.obj` lo genera MASM32 en el paso siguiente; ejecutar `compilador.exe` por sí solo no crea un `.obj`.
+
 ### Paso 2: ensamblar el `.asm`
 
 ```bat
-C:\masm32\bin\ml.exe /c /coff /nologo test\tp2\generales\aritmetica.asm
+C:\masm32\bin\ml.exe /c /coff /nologo /Fotest\tp2\generales\aritmetica.obj test\tp2\generales\aritmetica.asm
 ```
 
-Resultado: `test\tp2\generales\aritmetica.obj`.
+Resultado: `test\tp2\generales\aritmetica.obj`. La opción `/Fo` fija la ubicación del objeto; sin ella, MASM32 lo deja en el directorio de trabajo actual.
 
 Si `ml.exe` no encuentra `masm32rt.inc`, configurar antes:
 
@@ -50,7 +52,7 @@ set LIB=C:\masm32\lib
 ### Paso 3: linkear el `.obj`
 
 ```bat
-C:\masm32\bin\link.exe /nologo /SUBSYSTEM:CONSOLE test\tp2\generales\aritmetica.obj
+C:\masm32\bin\link.exe /nologo /SUBSYSTEM:CONSOLE /OUT:test\tp2\generales\aritmetica.exe test\tp2\generales\aritmetica.obj
 ```
 
 Resultado: `test\tp2\generales\aritmetica.exe`.
@@ -86,8 +88,8 @@ Secuencia resumida:
 
 ```bat
 compilador.exe test\tp2\generales\aritmetica.txt
-C:\masm32\bin\ml.exe /c /coff /nologo test\tp2\generales\aritmetica.asm
-C:\masm32\bin\link.exe /nologo /SUBSYSTEM:CONSOLE test\tp2\generales\aritmetica.obj
+C:\masm32\bin\ml.exe /c /coff /nologo /Fotest\tp2\generales\aritmetica.obj test\tp2\generales\aritmetica.asm
+C:\masm32\bin\link.exe /nologo /SUBSYSTEM:CONSOLE /OUT:test\tp2\generales\aritmetica.exe test\tp2\generales\aritmetica.obj
 test\tp2\generales\aritmetica.exe
 ```
 
