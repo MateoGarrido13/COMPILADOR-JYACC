@@ -188,18 +188,22 @@ Este documento explica cómo verificar que el GeneradorAssembler esqueleto de TP
 
 ## Cómo ejecutar los tests
 
-Desde la raíz del proyecto:
+Windows, desde la carpeta que contiene `compilador.exe` (ver `readme.md`):
 
-```bash
-# Compilar
-javac -encoding UTF-8 -d . *.java "acciones semanticas"/*.java otras_acciones/*.java
-
-# Ejecutar un test específico
-java Main test/semantica/estructuras/01_repeat_simple.txt
-
-# Ejecutar un chequeo de ejecución
-java Main test/chequeos_ejecucion/b_suma_ulongint/03_suma_literal_desborda.txt
+```bat
+compilador.exe test\semantica\estructuras\01_repeat_simple.txt
+compilador.exe test\chequeos_ejecucion\b_suma_ulongint\03_suma_literal_desborda.txt
 ```
+
+Cada invocación genera el `.asm` al lado del `.txt`. Para obtener `.obj` y `.exe`:
+
+```bat
+C:\masm32\bin\ml.exe /c /coff /nologo test\semantica\estructuras\01_repeat_simple.asm
+C:\masm32\bin\link.exe /nologo /SUBSYSTEM:CONSOLE test\semantica\estructuras\01_repeat_simple.obj
+test\semantica\estructuras\01_repeat_simple.exe
+```
+
+No hace falta `javac`: se entrega `compilador.exe` con su JRE en `jre/`.
 
 ---
 

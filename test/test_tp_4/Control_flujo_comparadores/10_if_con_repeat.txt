@@ -18,7 +18,9 @@ begin
         end
         while (x < 5$ul);
     else
+    begin
         s := 99$ul;
         pout(s);
+    end
     end_if;
 end

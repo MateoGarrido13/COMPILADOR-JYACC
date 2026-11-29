@@ -4,6 +4,10 @@ CORRECCIONES/
 ASSETS/
 NOTAS_EVAL/
 *.exe
-# Salida de codegen del compilador (no versionar)
 *.asm
 *.obj
+
+# Entregable y ejemplos generados: sí se versionan
+!compilador.exe
+!jre/**/*.exe
+!ejemplos/*.asm

@@ -6,6 +6,95 @@ El programa lee un archivo fuente del lenguaje definido en los trabajos práctic
 
 Los temas particulares del grupo son los enteros `ulongint`, los reales `doublef`, las cadenas de una línea, los comentarios multilínea, la sentencia `repeat`/`while`, la asignación de expresiones dentro de expresiones, el orden de evaluación de los parámetros, las enumeraciones, las clases, el acceso a atributos con punto, la herencia múltiple con prefijo y la conversión explícita `todf`.
 
+---
+
+## Cómo compilar un fuente hasta `.exe` (Windows / MASM32)
+
+Este es el procedimiento completo de uso de la entrega. **No hace falta compilar el compilador ni instalar un JDK**: el paquete incluye `compilador.exe` en la raíz.
+
+### Requisitos
+
+- Windows.
+- MASM32 instalado en `C:\masm32` (`ml.exe`, `link.exe`, `masm32rt.inc`, `msvcrt.lib`, `kernel32.lib`).
+- `compilador.exe` en la carpeta de trabajo (o agregada al `PATH`).
+- El JRE portátil incluido en `jre/`; el `.exe` lo usa automáticamente. No instalar Java.
+- Archivo fuente `.txt` codificado en UTF-8.
+
+El JRE incluido es Eclipse Temurin 17 (Adoptium).
+
+En PowerShell, anteponé `.\` al nombre del ejecutable (`.\compilador.exe`). En `cmd` no hace falta.
+
+### Paso 1: generar el `.asm`
+
+```bat
+compilador.exe aritmetica.txt
+```
+
+El compilador escribe `aritmetica.asm` en la misma carpeta que el fuente. Si el fuente tiene errores léxicos, sintácticos o semánticos, **no se genera el `.asm`**; primero hay que corregir esos errores.
+
+### Paso 2: ensamblar el `.asm`
+
+```bat
+C:\masm32\bin\ml.exe /c /coff /nologo aritmetica.asm
+```
+
+Resultado: `aritmetica.obj`.
+
+Si `ml.exe` no encuentra `masm32rt.inc`, configurar antes:
+
+```bat
+set INCLUDE=C:\masm32\include
+set LIB=C:\masm32\lib
+```
+
+### Paso 3: linkear el `.obj`
+
+```bat
+C:\masm32\bin\link.exe /nologo /SUBSYSTEM:CONSOLE aritmetica.obj
+```
+
+Resultado: `aritmetica.exe`.
+
+### Paso 4: ejecutar
+
+```bat
+aritmetica.exe
+```
+
+### Ejemplo completo
+
+`aritmetica.txt`:
+
+```
+prog
+ulongint a, b, c;
+begin
+    a := 10$ul;
+    b := 3$ul;
+    c := 2$ul;
+    pout(a + b * c);
+end
+```
+
+Salida esperada de `aritmetica.exe`:
+
+```
+16
+```
+
+Secuencia resumida:
+
+```bat
+compilador.exe aritmetica.txt
+C:\masm32\bin\ml.exe /c /coff /nologo aritmetica.asm
+C:\masm32\bin\link.exe /nologo /SUBSYSTEM:CONSOLE aritmetica.obj
+aritmetica.exe
+```
+
+Para cada caso de prueba entregado se incluyen el `.txt` y el `.asm` generado. El `.obj` y el `.exe` se obtienen con los dos comandos de MASM32 de arriba; también pueden incluirse ya generados.
+
+---
+
 ### Convención de nombres (plan vs reglas del grupo)
 
 En la documentación conviven dos numeraciones a propósito:
@@ -134,20 +223,17 @@ Las siguientes issues se desprenden del plan de prompts y de `docs/SEMANTICAS_FA
 
 ## Requisitos para correrlo
 
-Hace falta un JDK, con `javac` y `java`. El proyecto se probó con OpenJDK 21. No usa librerías externas: el parser ya está generado en `Parser.java`, así que no hace falta instalar BYACC/J para ejecutarlo.
-
-Los archivos `.class` no están en el repositorio. Quien clone el proyecto los genera al compilar.
+Ver la sección [Cómo compilar un fuente hasta `.exe`](#cómo-compilar-un-fuente-hasta-exe-windows--masm32). El paquete incluye `compilador.exe`, `compilador.jar` y el JRE en `jre/`. **No hace falta un JDK ni compilar los fuentes Java.**
 
 ## Cómo correrlo
 
-Desde la raíz del proyecto:
+Desde la carpeta que contiene `compilador.exe`:
 
-```bash
-javac -encoding UTF-8 -d . *.java "acciones semanticas"/*.java otras_acciones/*.java
-java Main test/tp2/generales/00_programa_valido.txt
+```bat
+compilador.exe ejemplos\aritmetica.txt
 ```
 
-El argumento de `java Main` es la ruta del archivo fuente a compilar. Si no se pasa ninguna, el programa busca `input.txt` en la raíz.
+El argumento es la ruta del archivo fuente. Si no se pasa ninguno, el programa busca `input.txt` en la carpeta actual. Para obtener `.obj` y `.exe`, continuar con los Pasos 2 a 4 de la sección de compilación.
 
 El repositorio incluye la carpeta `test`, con casos de prueba en archivos de texto:
 
@@ -156,9 +242,9 @@ El repositorio incluye la carpeta `test`, con casos de prueba en archivos de tex
 
 Cualquier archivo de esa carpeta se puede pasar como argumento. Por ejemplo:
 
-```bash
-java Main test/tp1/verificacion_constantes_ulongint/limites_validos.txt
-java Main test/tp2/verificacion_r13_estructura_while/una_sentencia.txt
+```bat
+compilador.exe test\tp1\verificacion_constantes_ulongint\limites_validos.txt
+compilador.exe test\semantica\estructuras\01_repeat_simple.txt
 ```
 
 ---
