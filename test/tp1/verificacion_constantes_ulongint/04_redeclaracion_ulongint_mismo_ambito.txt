@@ -1,0 +1,8 @@
+{{ TP1: ulongint - comportamiento esperado: declarar dos variables con el mismo identificador y mismo ambito (ulongint x; ulongint x;) debe producir un error semantico de redeclaracion; el segundo identificador ya existe en la tabla de simbolos de ese ambito y no se acepta la duplicidad. }}
+prog
+ulongint x;
+ulongint x;
+begin
+    x := 5$ul;
+    pout({ok});
+end

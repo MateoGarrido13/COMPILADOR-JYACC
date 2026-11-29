@@ -1,0 +1,7 @@
+{{ TP2: ulongint - comportamiento esperado: se intenta aplicar el operador unario menos a una constante ulongint, en forma de doble negacion -(-$1ul); se espera que el parser acepte la sintaxis de operador unario y que el analizador semantico reporte si el tipo ulongint (sin signo) admite negacion unaria, generando el error correspondiente si no es valida. }}
+prog
+ulongint x;
+begin
+    x := -(-$1ul);
+    pout({ok});
+end

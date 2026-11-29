@@ -1,0 +1,15 @@
+{{ TP2: ulongint - comportamiento esperado: el programa declara variables ulongint y realiza las cuatro operaciones aritmeticas (+, -, *, /) entre ellas; el parser acepta las expresiones, el generador emite tercetos para cada operacion y pout imprime los resultados correctos sin errores sintacticos ni semanticos. }}
+prog
+ulongint a, b, c, d, e;
+begin
+    a := 10$ul + 5$ul;
+    b := 20$ul - 3$ul;
+    c := 4$ul * 6$ul;
+    d := 20$ul / 4$ul;
+    e := a + b - c * d / 2$ul;
+    pout(a);
+    pout(b);
+    pout(c);
+    pout(d);
+    pout(e);
+end
