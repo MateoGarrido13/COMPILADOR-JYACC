@@ -1,0 +1,10 @@
+{{ Tema 13: repeat/while con condicion falsa desde el inicio. Se espera que el cuerpo se ejecute exactamente una vez (prueba al final), luego la condicion sea falsa y el ciclo termine. }}
+prog
+ulongint x;
+begin
+    x := 10$ul;
+    repeat
+        x := x - 1$ul;
+    while (x < 0$ul);
+    pout({ok});
+end

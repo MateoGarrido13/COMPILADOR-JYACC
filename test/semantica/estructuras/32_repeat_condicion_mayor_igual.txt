@@ -1,0 +1,10 @@
+{{ Tema 13: repeat/while con comparador >= en la condicion. Se espera que el parser acepte >= y el ciclo se comporte segun la comparacion mayor o igual. }}
+prog
+ulongint x;
+begin
+    x := 0$ul;
+    repeat
+        x := x + 1$ul;
+    while (x >= 3$ul);
+    pout({ok});
+end

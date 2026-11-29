@@ -1,0 +1,18 @@
+{{ Tema 13: repeat/while con tres niveles de anidamiento. Se espera que el parser y el generador manejen correctamente labels de salto para tres ciclos anidados. }}
+prog
+ulongint i, j, k;
+begin
+    i := 1$ul;
+    repeat
+        j := 1$ul;
+        repeat
+            k := 1$ul;
+            repeat
+                k := k + 1$ul;
+            while (k <= 2$ul);
+            j := j + 1$ul;
+        while (j <= 2$ul);
+        i := i + 1$ul;
+    while (i <= 2$ul);
+    pout({ok});
+end

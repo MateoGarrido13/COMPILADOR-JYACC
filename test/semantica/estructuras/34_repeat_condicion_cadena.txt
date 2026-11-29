@@ -1,0 +1,12 @@
+{{ Tema 13: repeat/while con condicion de tipo cadena. Se espera que el analizador semantico rechace la condicion porque una cadena no es un tipo booleano valido para el while. }}
+prog
+ulongint x;
+cadena s;
+begin
+    x := 10$ul;
+    s := {hola};
+    repeat
+        x := x - 1$ul;
+    while (s);
+    pout({ok});
+end

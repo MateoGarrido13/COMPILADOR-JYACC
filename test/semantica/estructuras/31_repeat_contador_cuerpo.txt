@@ -1,0 +1,10 @@
+{{ Tema 13: repeat/while con variable de control modificada dentro del cuerpo. Se declara n, se incrementa n := n + 1$ul en cada iteracion, y la condicion while (n <= 5$ul) controla el ciclo. }}
+prog
+ulongint n;
+begin
+    n := 1$ul;
+    repeat
+        n := n + 1$ul;
+    while (n <= 5$ul);
+    pout({ok});
+end
