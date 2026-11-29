@@ -1,0 +1,17 @@
+{{ Tema 19: orden de evaluación con posiciones enteras vs reales. Se declara una función con 3 parámetros y se invoca con orden [1,2,3] (enteros, válido) y con orden [1.0,2.0,3.0] (reales, debería reportar error porque las posiciones deben ser enteros). }}
+prog
+ulongint function suma3(ulongint a, ulongint b, ulongint c)
+begin
+    ret(a + b + c);
+end;
+
+ulongint x, y, z, r;
+begin
+    x := 1$ul;
+    y := 2$ul;
+    z := 3$ul;
+    r := suma3(x, y, z)[1,2,3];
+    pout(r);
+    r := suma3(x, y, z)[1.0,2.0,3.0];
+    pout(r);
+end
