@@ -1,0 +1,8 @@
+{{ TP1: cadena de una linea que contiene literalmente los delimitadores de comentario {{ y }} dentro de llaves simples {}. Se espera que el lexico reconozca todo lo dentro de {} como parte de la cadena, sin interpretar {{ ni }} como inicio o fin de comentario, y que pout los imprima tal cual. }}
+prog
+ulongint x;
+begin
+    x := 0$ul;
+    pout({hola {{ mundo }} texto});
+    pout({ok});
+end

@@ -1,0 +1,8 @@
+{{ TP1: cadena de una linea con llaves sueltas { y } dentro de llaves simples. Se espera que el lexico reconozca todo lo dentro de las llaves externas como parte de la cadena, sin confundir las llaves internas con delimitadores de cadena o comentario. }}
+prog
+ulongint x;
+begin
+    x := 0$ul;
+    pout({contenido {con} llaves sueltas});
+    pout({ok});
+end
