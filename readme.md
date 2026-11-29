@@ -27,18 +27,18 @@ En PowerShell, anteponé `.\` al nombre del ejecutable (`.\compilador.exe`). En 
 ### Paso 1: generar el `.asm`
 
 ```bat
-compilador.exe aritmetica.txt
+compilador.exe test\tp2\generales\aritmetica.txt
 ```
 
-El compilador escribe `aritmetica.asm` en la misma carpeta que el fuente. Si el fuente tiene errores léxicos, sintácticos o semánticos, **no se genera el `.asm`**; primero hay que corregir esos errores.
+El compilador escribe `test\tp2\generales\aritmetica.asm`, al lado del fuente. Si el fuente tiene errores léxicos, sintácticos o semánticos, **no se genera el `.asm`**; primero hay que corregir esos errores.
 
 ### Paso 2: ensamblar el `.asm`
 
 ```bat
-C:\masm32\bin\ml.exe /c /coff /nologo aritmetica.asm
+C:\masm32\bin\ml.exe /c /coff /nologo test\tp2\generales\aritmetica.asm
 ```
 
-Resultado: `aritmetica.obj`.
+Resultado: `test\tp2\generales\aritmetica.obj`.
 
 Si `ml.exe` no encuentra `masm32rt.inc`, configurar antes:
 
@@ -50,20 +50,20 @@ set LIB=C:\masm32\lib
 ### Paso 3: linkear el `.obj`
 
 ```bat
-C:\masm32\bin\link.exe /nologo /SUBSYSTEM:CONSOLE aritmetica.obj
+C:\masm32\bin\link.exe /nologo /SUBSYSTEM:CONSOLE test\tp2\generales\aritmetica.obj
 ```
 
-Resultado: `aritmetica.exe`.
+Resultado: `test\tp2\generales\aritmetica.exe`.
 
 ### Paso 4: ejecutar
 
 ```bat
-aritmetica.exe
+test\tp2\generales\aritmetica.exe
 ```
 
 ### Ejemplo completo
 
-`aritmetica.txt`:
+`test\tp2\generales\aritmetica.txt`:
 
 ```
 prog
@@ -76,7 +76,7 @@ begin
 end
 ```
 
-Salida esperada de `aritmetica.exe`:
+Salida esperada de `test\tp2\generales\aritmetica.exe`:
 
 ```
 16
@@ -85,13 +85,13 @@ Salida esperada de `aritmetica.exe`:
 Secuencia resumida:
 
 ```bat
-compilador.exe aritmetica.txt
-C:\masm32\bin\ml.exe /c /coff /nologo aritmetica.asm
-C:\masm32\bin\link.exe /nologo /SUBSYSTEM:CONSOLE aritmetica.obj
-aritmetica.exe
+compilador.exe test\tp2\generales\aritmetica.txt
+C:\masm32\bin\ml.exe /c /coff /nologo test\tp2\generales\aritmetica.asm
+C:\masm32\bin\link.exe /nologo /SUBSYSTEM:CONSOLE test\tp2\generales\aritmetica.obj
+test\tp2\generales\aritmetica.exe
 ```
 
-Para cada caso de prueba entregado se incluyen el `.txt` y el `.asm` generado. El `.obj` y el `.exe` se obtienen con los dos comandos de MASM32 de arriba; también pueden incluirse ya generados.
+El `.asm` se genera al lado del `.txt`; incluirlo en el paquete que se entregue. El `.obj` y el `.exe` se obtienen con los dos comandos de MASM32 de arriba; también pueden incluirse ya generados.
 
 ---
 
@@ -230,7 +230,7 @@ Ver la sección [Cómo compilar un fuente hasta `.exe`](#cómo-compilar-un-fuent
 Desde la carpeta que contiene `compilador.exe`:
 
 ```bat
-compilador.exe ejemplos\aritmetica.txt
+compilador.exe test\tp2\generales\aritmetica.txt
 ```
 
 El argumento es la ruta del archivo fuente. Si no se pasa ninguno, el programa busca `input.txt` en la carpeta actual. Para obtener `.obj` y `.exe`, continuar con los Pasos 2 a 4 de la sección de compilación.
