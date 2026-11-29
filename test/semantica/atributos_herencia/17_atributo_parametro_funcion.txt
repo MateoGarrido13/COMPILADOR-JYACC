@@ -1,0 +1,19 @@
+{{ Tema 28: atributo de clase pasado por parametro a una funcion. Se declara una clase con atributo ulongint x y un objeto de esa clase. Se imprime el valor del atributo antes de llamar a la funcion, se pasa el atributo como parametro real, dentro de la funcion se le incrementa en 0 (x := x + 0$ul) y se imprime, y al salir de la funcion se imprime nuevamente afuera. Se espera que el valor se mantenga igual en los tres puntos. }}
+prog
+class punto
+begin
+    ulongint x;
+end;
+punto p1;
+ulongint function incrementar_cero(ulongint v)
+begin
+    v := v + 0$ul;
+    ret(v);
+end;
+begin
+    p1.x := 42$ul;
+    pout(p1.x);
+    p1.x := incrementar_cero(p1.x);
+    pout(p1.x);
+    pout(p1.x);
+end

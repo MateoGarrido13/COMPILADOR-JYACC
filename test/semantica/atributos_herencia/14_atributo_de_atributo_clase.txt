@@ -1,0 +1,15 @@
+{{ Tema 28: acceso a atributo de un atributo de clase. La clase a tiene un atributo de tipo clase b, y b tiene un atributo x de tipo ulongint. Se espera que el analizador acepte el acceso encadenado objeto.atributo.atributo y que el tipo de x se resulte correctamente. }}
+prog
+class b
+begin
+    ulongint x;
+end;
+class a
+begin
+    b atributo_b;
+end;
+a objA;
+begin
+    objA.atributo_b.x := 42$ul;
+    pout(objA.atributo_b.x);
+end

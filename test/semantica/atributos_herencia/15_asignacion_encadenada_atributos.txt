@@ -1,0 +1,13 @@
+{{ Tema 28: asignacion encadenada de atributos. Se declara una clase con atributo ulongint x y dos objetos de esa clase. Se intenta una asignacion encadenada obj1.x := obj2.x := 10$ul; Se espera que el analizador acepte la sintaxis de asignacion encadenada y que ambos atributos queden con el valor 10. }}
+prog
+class punto
+begin
+    ulongint x;
+end;
+punto p1;
+punto p2;
+begin
+    p1.x := p2.x := 10$ul;
+    pout(p1.x);
+    pout(p2.x);
+end
