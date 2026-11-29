@@ -1,0 +1,206 @@
+{{ TP1/tema 8: doublef - comportamiento esperado: se declara una variable doublef a, se le asigna un valor inicial y se realizan divisiones sucesivas por 2, imprimiendo el valor con pout({a}) despues de cada division, repetido 100 veces. Se espera que el lexico reconozca los literales doublef, el parser acepte las divisiones y el generador emita tercetos correctos para cada division e impresion, sin errores lexico ni sintactico. }}
+prog
+doublef a;
+begin
+    a := 100.0;
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+    a := a/2;
+    pout({a})
+end

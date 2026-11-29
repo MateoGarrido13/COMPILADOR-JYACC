@@ -1,0 +1,8 @@
+{{ TP1: cadena de una linea con caracteres especiales dentro de llaves. Se espera que el lexico reconozca como parte de la cadena los simbolos = + - * / ; : , . y digitos, sin confundirlos con operadores ni separadores, y que pout los imprima tal cual. }}
+prog
+ulongint x;
+begin
+    x := 0$ul;
+    pout({= + - * / ; : , . 123});
+    pout({ok});
+end

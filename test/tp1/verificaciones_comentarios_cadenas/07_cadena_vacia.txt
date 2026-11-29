@@ -1,0 +1,8 @@
+{{ TP1: cadena de una linea vacia (llaves sin contenido). Se espera que el lexico reconozca las llaves como delimitadores de cadena vacia, inserte un token de tipo cadena vacia en la tabla de simbolos y el parser acepte pout({}) sin error lexico ni sintactico. }}
+prog
+ulongint x;
+begin
+    x := 0$ul;
+    pout({});
+    pout({ok});
+end

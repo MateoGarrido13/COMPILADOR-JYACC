@@ -1,0 +1,15 @@
+{{ TP1: doublef - comportamiento esperado: se declaran varias variables doublef y se realizan calculos combinados entre ellas con +, -, *, / y parentesis; el lexico reconoce los literales doublef, el parser acepta las expresiones aritmeticas mixtas y pout imprime los resultados sin errores lexico ni sintactico. }}
+prog
+doublef a, b, c, d, e, r;
+begin
+    a := 12.34;
+    b := 5.6;
+    c := .34;
+    d := 12.34d10;
+    e := 2.0d-1;
+    r := a + b - c * d / e;
+    r := (a + b) * (c - d) / e;
+    r := a * b + c * d - e / a;
+    r := (d + e) / (a - b) * c;
+    pout(r);
+end

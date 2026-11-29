@@ -1,0 +1,13 @@
+{{ r17/tipo: se intenta asignar una variable ulongint (b) y una constante ulongint (1$ul) a una variable doublef (a), directa y en expresion combinada (-a + 7$ul). Se espera que el analizador semantico reporte error de tipos incompatibles cuando el destino sea doublef y el origen sea ulongint sin conversion explicita todf. La asignacion entre doublef y doublef (a := c) se acepta. }}
+prog
+doublef a,c;
+ulongint b;
+begin
+    a := 4.0;
+    a := - a + 7$ul;
+    {{asigno una variable vacia de su tipo}}
+    a := b;
+    a := c;
+    c := 1$ul;
+    a := c;
+end

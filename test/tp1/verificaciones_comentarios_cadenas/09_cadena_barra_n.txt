@@ -1,0 +1,8 @@
+{{ TP1: cadena de una linea que contiene literalmente los caracteres barra-n (\n). Se espera que el lexico reconozca \n como caracteres ordinarios dentro de la cadena y no como un salto de linea real, y que pout los imprima tal cual sin error lexico ni sintactico. }}
+prog
+ulongint x;
+begin
+    x := 0$ul;
+    pout({texto\ncon barra n});
+    pout({ok});
+end
