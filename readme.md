@@ -126,6 +126,8 @@ MASM_DIR=/c/masm32 ./test_todos.sh
 MASM_DIR=/c/masm32 ./test_individual.sh test/tp2/generales/aritmetica.txt
 ```
 
+Las rutas de los tests que generaron un ejecutable, agrupadas por carpeta, están en tests_con_exe.md.
+
 ---
 
 ## Requisitos para correrlo
