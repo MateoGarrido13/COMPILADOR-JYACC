@@ -1,0 +1,35 @@
+{{ Tema 31: herencia multinivel con atributo x en cada nivel. Clase a define ulongint x, clase b hereda de a y define su propio ulongint x, clase c hereda de b y define su propio ulongint x. Una funcion incrementa el atributo x en 1 y se imprime el valor de cada nivel (a.x, b.x, c.x) antes y despues. Instancia de c que hereda de todos los niveles. }}
+prog
+class a
+begin
+    ulongint x;
+end;
+class b
+begin
+    extends a;
+    ulongint x;
+end;
+class c
+begin
+    extends b;
+    ulongint x;
+end;
+c obj;
+ulongint function incrementar_x(ulongint v)
+begin
+    ret(v + 1$ul);
+end;
+begin
+    obj.a.x := 1$ul;
+    obj.b.x := 2$ul;
+    obj.c.x := 3$ul;
+    pout(obj.a.x);
+    pout(obj.b.x);
+    pout(obj.c.x);
+    obj.a.x := incrementar_x(obj.a.x);
+    obj.b.x := incrementar_x(obj.b.x);
+    obj.c.x := incrementar_x(obj.c.x);
+    pout(obj.a.x);
+    pout(obj.b.x);
+    pout(obj.c.x);
+end

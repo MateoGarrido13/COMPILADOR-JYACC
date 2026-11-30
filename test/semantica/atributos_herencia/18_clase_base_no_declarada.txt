@@ -1,0 +1,10 @@
+{{ Tema 31: herencia de clase base no declarada. Se declara una clase `hija` que intenta heredar de `clase_inexistente`, la cual no tiene definicion previa en el programa. Se espera que el analizador semantico reporte error de clase base no declarada antes de iniciar el programa. }}
+prog
+class hija
+begin
+    extends clase_inexistente;
+end;
+hija obj;
+begin
+    pout({ok});
+end
