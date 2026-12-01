@@ -1,4 +1,4 @@
-{{ Tema 13: repeat/while con variable de control modificada dentro del cuerpo. Se declara n, se incrementa n := n + 1$ul en cada iteracion, y la condicion while (n <= 5$ul) controla el ciclo. }}
+{{ Tema 13: repeat/while con variable de control modificada dentro del cuerpo. Se declara n, se incrementa n := n + 1$ul en cada iteracion, y la condicion while (n <= 5$ul) controla el ciclo. Al terminar, n vale 6. Salida esperada: 6. }}
 prog
 ulongint n;
 begin
@@ -6,5 +6,5 @@ begin
     repeat
         n := n + 1$ul;
     while (n <= 5$ul);
-    pout({ok});
+    pout(n);
 end

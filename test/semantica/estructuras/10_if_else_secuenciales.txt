@@ -3,25 +3,33 @@
    label_3 y label_4. label_2 queda delante de su condicion
    y label_4 delante de la asignacion final.
    Esperado:
-   1. (>, a, 0$ul)
-   2. (BF, [1], label_1)
-   3. (:=, k, 1$ul)
-   4. (BI, label_2, --)
-   5. (label_1, --, --)
-   6. (:=, k, 2$ul)
-   7. (label_2, --, --)
-   8. (>, b, 0$ul)
-   9. (BF, [8], label_3)
-   10. (:=, j, 1$ul)
-   11. (BI, label_4, --)
-   12. (label_3, --, --)
-   13. (:=, j, 2$ul)
-   14. (label_4, --, --)
-   15. (:=, x, k)
+   1. (PROGRAMA, --, --)
+   2. (:=, a:main, 1$ul)
+   3. (:=, b:main, 0$ul)
+   4. (>, a:main, 0$ul)
+   5. (BF, [4], label_1)
+   6. (:=, k:main, 1$ul)
+   7. (BI, label_2, --)
+   8. (label_1, --, --)
+   9. (:=, k:main, 2$ul)
+   10. (label_2, --, --)
+   11. (>, b:main, 0$ul)
+   12. (BF, [11], label_3)
+   13. (:=, j:main, 1$ul)
+   14. (BI, label_4, --)
+   15. (label_3, --, --)
+   16. (:=, j:main, 2$ul)
+   17. (label_4, --, --)
+   18. (:=, x:main, k:main)
+   19. (pout, x:main, --)
+   20. (pout, j:main, --)
+   21. (FIN_PROGRAMA, --, --)
    Sin errores. }}
 prog
 ulongint a, b, k, j, x;
 begin
+    a := 1$ul;
+    b := 0$ul;
     if (a > 0$ul)
         k := 1$ul;
     else
@@ -33,4 +41,6 @@ begin
         j := 2$ul;
     end_if;
     x := k;
+    pout(x);
+    pout(j);
 end

@@ -3,25 +3,32 @@
    El BI del if va a label_3, justo antes de la condicion del while,
    no afuera del ciclo. El BF del while sale a label_4, antes de k := b.
    Esperado:
-   1. (label_1, --, --)
-   2. (>, a, 0$ul)
-   3. (BF, [2], label_2)
-   4. (-, a, 1$ul)
-   5. (:=, a, [4])
-   6. (BI, label_3, --)
-   7. (label_2, --, --)
-   8. (+, b, 1$ul)
-   9. (:=, b, [8])
-   10. (label_3, --, --)
-   11. (<, b, 5$ul)
-   12. (BF, [11], label_4)
-   13. (BI, label_1, --)
-   14. (label_4, --, --)
-   15. (:=, k, b)
+   1. (PROGRAMA, --, --)
+   2. (:=, a:main, 0$ul)
+   3. (:=, b:main, 4$ul)
+   4. (label_1, --, --)
+   5. (>, a:main, 0$ul)
+   6. (BF, [5], label_2)
+   7. (-, a:main, 1$ul)
+   8. (:=, a:main, [7])
+   9. (BI, label_3, --)
+   10. (label_2, --, --)
+   11. (+, b:main, 1$ul)
+   12. (:=, b:main, [11])
+   13. (label_3, --, --)
+   14. (<, b:main, 5$ul)
+   15. (BF, [14], label_4)
+   16. (BI, label_1, --)
+   17. (label_4, --, --)
+   18. (:=, k:main, b:main)
+   19. (pout, k:main, --)
+   20. (FIN_PROGRAMA, --, --)
    Sin errores. }}
 prog
 ulongint a, b, k;
 begin
+    a := 0$ul;
+    b := 4$ul;
     repeat
         if (a > 0$ul)
             a := a - 1$ul;
@@ -30,4 +37,5 @@ begin
         end_if;
     while (b < 5$ul);
     k := b;
+    pout(k);
 end

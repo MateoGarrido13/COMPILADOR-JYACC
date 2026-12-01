@@ -6,15 +6,18 @@
    [n] es un resultado. El destino de un salto es el nombre de la etiqueta.
    El segundo operando del BI es nulo y se escribe --.
    Esperado:
-   1. (:=, x, 0$ul)
-   2. (label_1, --, --)
-   3. (+, x, 1$ul)
-   4. (:=, x, [3])
-   5. (<, x, 3$ul)
-   6. (BF, [5], label_2)
-   7. (BI, label_1, --)
-   8. (label_2, --, --)
-   9. (:=, y, x)
+   1. (PROGRAMA, --, --)
+   2. (:=, x:main, 0$ul)
+   3. (label_1, --, --)
+   4. (+, x:main, 1$ul)
+   5. (:=, x:main, [4])
+   6. (<, x:main, 3$ul)
+   7. (BF, [6], label_2)
+   8. (BI, label_1, --)
+   9. (label_2, --, --)
+   10. (:=, y:main, x:main)
+   11. (pout, y:main, --)
+   12. (FIN_PROGRAMA, --, --)
    Sin errores. }}
 prog
 ulongint x, y;
@@ -24,4 +27,5 @@ begin
         x := x + 1$ul;
     while (x < 3$ul);
     y := x;
+    pout(y);
 end

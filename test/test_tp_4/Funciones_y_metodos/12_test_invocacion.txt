@@ -1,4 +1,5 @@
-{{ prueba: invocacion de funcion con orden de evaluacion [2,1] }}
+{{ prueba: invocacion de funcion con orden de evaluacion [2,1].
+   Se espera que c reciba el valor determinista 1$ul; pout(c) verifica el resultado final. }}
 prog
 ulongint a, b, c;
 ulongint function f(ulongint x, ulongint y)
@@ -6,5 +7,8 @@ begin
     ret(x);
 end;
 begin
+    a := 1$ul;
+    b := 2$ul;
     c := f(a, b)[2$ul, 1$ul];
+    pout(c);
 end

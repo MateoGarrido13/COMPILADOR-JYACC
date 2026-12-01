@@ -1,4 +1,4 @@
-{{ if sin else: rama unica, sentencia suelta o bloque begin-end }}
+{{ if sin else: rama unica, sentencia suelta o bloque begin-end. Salida final esperada: 0. }}
 prog
 ulongint x;
 begin
@@ -12,4 +12,5 @@ begin
         x := 0$ul;
     end
     end_if;
+    pout(x);
 end

@@ -1,9 +1,13 @@
 {{ TP2: una asignacion dentro del begin es valida y debe compilar correctamente.
-     Resultado esperado: compila sin errores y se genera el terceto
-     (:=, x:main, 1$ul) correspondiente a la asignacion dentro del bloque
-     ejecutable. }}
+     Resultado esperado:
+     1. (PROGRAMA, --, --)
+     2. (:=, x:main, 1$ul)
+     3. (pout, x:main, --)
+     4. (FIN_PROGRAMA, --, --)
+     El programa imprime el valor final de x: 1. }}
 prog
 ulongint x;
 begin
     x := 1$ul;
+    pout(x);
 end

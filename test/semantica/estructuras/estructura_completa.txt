@@ -1,4 +1,4 @@
-{{ if con else, ambas ramas begin-end, end_if ; }}
+{{ if con else, ambas ramas begin-end, end_if ; salida esperada: 2. }}
 prog
 ulongint x;
 begin
@@ -14,4 +14,5 @@ begin
         x := 0$ul;
     end
     end_if;
+    pout(x);
 end

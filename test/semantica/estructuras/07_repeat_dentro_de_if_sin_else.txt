@@ -3,25 +3,31 @@
    El BF del if, si no entra al then, va a label_3.
    label_2 cae en label_3, y las dos quedan antes de k := a.
    Esperado:
-   1. (>, a, 0$ul)
-   2. (BF, [1], label_3)
-   3. (label_1, --, --)
-   4. (-, a, 1$ul)
-   5. (:=, a, [4])
-   6. (>, a, 0$ul)
-   7. (BF, [6], label_2)
-   8. (BI, label_1, --)
-   9. (label_2, --, --)
-   10. (label_3, --, --)
-   11. (:=, k, a)
+   1. (PROGRAMA, --, --)
+   2. (:=, a:main, 2$ul)
+   3. (>, a:main, 0$ul)
+   4. (BF, [3], label_3)
+   5. (label_1, --, --)
+   6. (-, a:main, 1$ul)
+   7. (:=, a:main, [6])
+   8. (>, a:main, 0$ul)
+   9. (BF, [8], label_2)
+   10. (BI, label_1, --)
+   11. (label_2, --, --)
+   12. (label_3, --, --)
+   13. (:=, k:main, a:main)
+   14. (pout, k:main, --)
+   15. (FIN_PROGRAMA, --, --)
    Sin errores. }}
 prog
 ulongint a, k;
 begin
+    a := 2$ul;
     if (a > 0$ul)
         repeat
             a := a - 1$ul;
         while (a > 0$ul);
     end_if;
     k := a;
+    pout(k);
 end
