@@ -35,7 +35,7 @@ begin
     if (a + b + c > d * e)
         k := a;
     else
-        k := d;
+        k := e;
     end_if;
     x := k;
     pout(x);

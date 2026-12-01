@@ -29,7 +29,7 @@ begin
     if (a > 0$ul)
         repeat
             a := a - 1$ul;
-        while (a > 0$ul);
+        while (a > 1$ul);
     else
         b := 0$ul;
     end_if;

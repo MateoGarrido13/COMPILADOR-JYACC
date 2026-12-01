@@ -94,6 +94,7 @@ test\semantica\estructuras\29_asig_dentro_de_begin.exe
 test\semantica\estructuras\30_repeat_condicion_falsa_inicio.exe
 test\semantica\estructuras\31_repeat_contador_cuerpo.exe
 test\semantica\estructuras\32_repeat_condicion_mayor_igual.exe
+test\semantica\estructuras\36_repeat_anidado_tres_niveles.exe
 test\semantica\estructuras\begin_end_varias_sentencias.exe
 test\semantica\estructuras\condicion_funcion.exe
 test\semantica\estructuras\estructura_completa.exe
@@ -171,6 +172,7 @@ test\test_tp_4\Salida_consola\11_pout_dentro_de_funcion.exe
 
 ```text
 test\tp1\verificacion_constantes_doublef\03_limites_validos.exe
+test\tp1\verificacion_constantes_doublef\04_calculos_combinados_doublef.exe
 ```
 
 ## test/tp1/verificacion_constantes_ulongint
