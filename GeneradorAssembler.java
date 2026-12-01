@@ -528,6 +528,7 @@ public class GeneradorAssembler {
                     salida.append("    imul eax, ").append(o2).append("\n");
                     break;
                 case "/":
+                    salida.append("    xor edx, edx\n");
                     salida.append("    div ").append(o2).append("\n");
                     break;
             }
