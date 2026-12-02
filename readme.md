@@ -97,47 +97,53 @@ El `.asm` se genera al lado del `.txt`; incluirlo en el paquete que se entregue.
 
 ### Scripts de pruebas y generacion de ejecutables
 
-`test_individual.sh` y `test_todos.sh` automatizan los pasos 1 a 3 descritos arriba: compilador a `.asm`, MASM32 a `.obj` y linker a `.exe`. Se ejecutan desde Git Bash / MSYS2, usan MASM32 instalado en `C:\masm32` por defecto y aceptan `MASM_DIR` para cambiar esa ubicacion. Los archivos generados quedan al lado de cada fuente; estos scripts no ejecutan los `.exe`.
+El pipeline de un caso es siempre el mismo. Los artefactos quedan al lado del `.txt` (mismo nombre, otra extensión). Git ignora `*.asm`, `*.obj` y `*.exe` de los tests; hay que regenerarlos. `compilador.exe` en la raíz sí está versionado.
+
+```text
+fuente.txt
+    → compilador.exe          consola siempre: errores, (advertencias), tercetos, tabla de símbolos
+    → fuente.asm              solo si no hay errores de compilación
+    → ml.exe                  fuente.obj  solo si MASM acepta el .asm
+    → link.exe                fuente.exe  solo si el link cierra
+    → ejecutar el .exe        solo ejecutar_test.sh
+```
+
+`test_individual.sh` y `test_todos.sh` cubren hasta el `.exe` (pasos 1 a 3). `ejecutar_test.sh` agrega el paso 4. Se corren desde Git Bash / MSYS2, con MASM32 en `C:\masm32` por defecto (`MASM_DIR` para cambiarlo).
 
 #### `test_individual.sh`
 
-Procesa un solo fuente. Requiere exactamente una ruta a un archivo `.txt` existente; puede ser relativa a la carpeta del proyecto o absoluta en formato Git Bash (por ejemplo, `/c/...`):
+Un solo `.txt`. Borra `.obj` y `.exe` previos (no el `.asm`), oculta la salida del compilador y de MASM, e informa `OK` o `SKIP` por etapa:
 
 ```bash
 ./test_individual.sh test/tp2/generales/aritmetica.txt
 ```
 
-Primero valida el argumento y que `compilador.exe`, `ml.exe` y `link.exe` esten disponibles. Luego elimina los `.obj` y `.exe` anteriores de ese fuente y ejecuta, en orden, el compilador, el ensamblador y el linker. Si una etapa falla, informa la etapa con `SKIP`, muestra el resumen y termina con codigo de salida distinto de cero.
-
 #### `test_todos.sh`
 
-Busca recursivamente todos los archivos `.txt` bajo `test/` y aplica a cada uno las mismas tres etapas:
+Todos los `.txt` bajo `test/`. Misma limpieza y mismas etapas. `ASM SKIP` es esperable en casos inválidos. El script no falla el proceso por esos skips:
 
 ```bash
 ./test_todos.sh
 ```
 
-Antes de procesar cada fuente elimina sus `.obj` y `.exe` anteriores. Si una etapa falla, marca ese fuente como `SKIP` y continua con los demas; al final informa cuántos `.asm`, `.obj` y `.exe` genero y el total de fallos u omisiones. Como `test/` incluye casos invalidos, algunos `ASM SKIP` son esperables. Los fallos por fuente se muestran en el resumen, pero no hacen que el script termine con un codigo de salida global distinto de cero.
-
 #### `ejecutar_test.sh`
 
-Procesa un unico fuente, muestra por consola los errores de compilación, los tercetos y la tabla de símbolos, y luego ejecuta el `.exe` generado precedido por el encabezado `=== SALIDA DE EJECUCIÓN ===`:
+Un solo caso, de punta a punta. Acepta la ruta de un `.txt` o la de un `.exe` (usa el `.txt` del mismo nombre). Borra `.asm`, `.obj` y `.exe` previos. Muestra el listing del compilador y, si hay `.exe`, lo corre:
 
 ```bash
 ./ejecutar_test.sh test/tp2/generales/aritmetica.txt
 ./ejecutar_test.sh test/tp2/generales/aritmetica.exe
 ```
 
-Si la compilación tiene errores, no se genera el `.asm` y el script no ejecuta ningún `.exe`. Si falla el ensamblado o el enlace, informa la etapa y tampoco ejecuta.
-
-Los scripts de generación `test_individual.sh` y `test_todos.sh` ocultan la salida detallada del compilador, MASM y linker, por lo que `SKIP` identifica la etapa fallida, pero no muestra el mensaje de error de esa herramienta. Para cambiar la ubicacion de MASM32:
+Consola, en orden: `=== ERRORES DE COMPILACIÓN ===`, tercetos, tabla de símbolos; si el programa corre, `=== SALIDA DE EJECUCIÓN ===` y `=== FIN DE EJECUCIÓN (código N) ===`. Si no hay `.asm`, o fallan MASM o el link, corta e informa la etapa (`COMPILACION FALLIDA`, `ENSAMBLADO FALLIDO`, `ENLACE FALLIDO`). El código de salida del script es el del `.exe` cuando este llega a ejecutarse (0 normal; 1 overflow de suma; 2 overflow float; 3 resta negativa; 4 enum inválido).
 
 ```bash
+MASM_DIR=/c/masm32 ./ejecutar_test.sh test/tp2/generales/aritmetica.txt
 MASM_DIR=/c/masm32 ./test_todos.sh
 MASM_DIR=/c/masm32 ./test_individual.sh test/tp2/generales/aritmetica.txt
 ```
 
-Las rutas de los tests que generaron un ejecutable, agrupadas por carpeta, están en tests_con_exe.md.
+Una lista de rutas que llegan a `.exe` (compilador sin errores, MASM y link), agrupadas por carpeta, está en `tests_con_exe.md`.
 
 ---
 
@@ -153,16 +159,26 @@ Desde la carpeta que contiene `compilador.exe`:
 compilador.exe test\tp2\generales\aritmetica.txt
 ```
 
-El argumento es la ruta del archivo fuente. Si no se pasa ninguno, el programa busca `input.txt` en la carpeta actual. Para obtener `.obj` y `.exe`, continuar con los Pasos 2 a 4 de la sección de compilación.
+El argumento es la ruta del archivo fuente. Si no se pasa ninguno, el programa busca `input.txt` en la carpeta actual. Eso alcanza para ver la consola y, si no hay errores, el `.asm`. Para `.obj`, `.exe` y ejecutar, usar los Pasos 2 a 4 o `ejecutar_test.sh`.
 
-El repositorio incluye la carpeta `test`, con casos de prueba en archivos de texto:
+### Catálogo de `test/`
 
-- `test/tp1/` cubre el analizador léxico: constantes `ulongint` y `doublef` (dentro y fuera de rango, y los formatos del real), identificadores, palabras reservadas, cadenas y comentarios, tanto válidos como inválidos.
-- `test/tp2/` cubre el analizador sintáctico. En `generales/` hay un programa válido y los errores sintácticos previstos, como la falta de nombre de programa, de `begin`, de `end`, de `;` o de paréntesis. El resto agrupa la estructura de `if`/`begin`/`end` y las verificaciones de los temas del grupo: `repeat`/`while`, asignación en expresiones, orden de evaluación, enumeraciones, atributos y herencia, y la conversión `todf`.
+Cada caso es un `.txt` del lenguaje. Cualquiera se puede pasar a `compilador.exe` o a `ejecutar_test.sh`. Los inválidos se prueban en la consola (errores) y **no** deben generar `.asm`. Los válidos siguen hasta `.exe` si MASM y el link aceptan el `.asm`.
 
-Cualquier archivo de esa carpeta se puede pasar como argumento. Por ejemplo:
+- `test/tp1/` — léxico: constantes `ulongint` y `doublef` (rango y formato), identificadores, palabras reservadas, cadenas y comentarios; válidos e inválidos. Casi todos cortan en el compilador.
+- `test/tp2/` — sintaxis y reglas del grupo. `generales/` mezcla programas válidos (`aritmetica.txt`, `00_programa_valido.txt`, …) con errores previstos (falta de nombre, `begin`, `end`, `;`, paréntesis, etc.). El resto: `verificacion_r17_asig_expresiones/`, `verificacion_r19_param_reales/`, `verificacion_r23_enums/`, `verificacion_r33_conversion/`.
+- `test/semantica/` — semántica y codegen de `if`/`repeat`, asignaciones y clases: `estructuras/`, `asignaciones/`, `atributos_herencia/` (incluye funciones anidadas: `08_prueba_funcion_anidada.txt`).
+- `test/test_tp_4/` — casos de generación (TP4): `Control_flujo_comparadores/`, `Funciones_y_metodos/` (llamadas y funciones anidadas invocadas: `13_funciones_anidadas_invocadas.txt`), `Objetos_atributos/`, `Salida_consola/`, `Integracion/`, `herencia_circular/`. Detalle de reglas en `test/test_tp_4/guia.md`.
+- `test/e2e/` — programas más largos que combinan varios temas (comentarios, `doublef`, herencia, aritmética).
+- `test/chequeos_ejecucion/` — el `.exe` **sí** se genera; el fallo es en runtime (overflow de suma, producto `doublef`, resta negativa, enum inválido). El código de salida distinto de 0 es el resultado esperado.
+
+Ejemplos:
 
 ```bat
 compilador.exe test\tp1\verificacion_constantes_ulongint\limites_validos.txt
 compilador.exe test\semantica\estructuras\01_repeat_simple.txt
+```
+
+```bash
+./ejecutar_test.sh test/test_tp_4/Funciones_y_metodos/13_funciones_anidadas_invocadas.txt
 ```

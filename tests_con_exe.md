@@ -51,7 +51,10 @@ test\chequeos_ejecucion\h_enum_asignacion\04_enum_doublef_invalido.exe
 ## test/e2e
 
 ```text
+test\e2e\02_formatos_doublef.exe
 test\e2e\04_operaciones_aritmeticas.exe
+test\e2e\05_programa_extenso_300.exe
+test\e2e\prueba_cadenas_con_reservadas.exe
 ```
 
 ## test/semantica/atributos_herencia
@@ -61,6 +64,7 @@ test\semantica\atributos_herencia\02_clase_con_atributos.exe
 test\semantica\atributos_herencia\03_clase_sin_atributos.exe
 test\semantica\atributos_herencia\04_desambiguado_tradicional_y.exe
 test\semantica\atributos_herencia\05_metodo_heredado_prefijado_con_orden.exe
+test\semantica\atributos_herencia\08_prueba_funcion_anidada.exe
 test\semantica\atributos_herencia\10_prueba_local_eliminada.exe
 test\semantica\atributos_herencia\11_prueba_variable_en_main.exe
 test\semantica\atributos_herencia\16_operacion_aritmetica_atributos.exe
@@ -129,6 +133,7 @@ test\test_tp_4\Funciones_y_metodos\06_variables_locales_stack.exe
 test\test_tp_4\Funciones_y_metodos\07_pout_dentro_de_funcion.exe
 test\test_tp_4\Funciones_y_metodos\08_metodo_heredado.exe
 test\test_tp_4\Funciones_y_metodos\12_test_invocacion.exe
+test\test_tp_4\Funciones_y_metodos\13_funciones_anidadas_invocadas.exe
 ```
 
 ## test/test_tp_4/Integracion
@@ -179,7 +184,6 @@ test\tp1\verificacion_constantes_doublef\04_calculos_combinados_doublef.exe
 
 ```text
 test\tp1\verificacion_constantes_ulongint\01_redeclaracion_ulongint_mismo_ambito.exe
-test\tp1\verificacion_constantes_ulongint\04_redeclaracion_ulongint_mismo_ambito.exe
 test\tp1\verificacion_constantes_ulongint\05_limites_validos.exe
 ```
 
@@ -211,6 +215,7 @@ test\tp1\verificaciones_palabras_reservadas\01_combinaciones.exe
 ## test/tp2/generales
 
 ```text
+test\tp2\generales\00_programa_valido.exe
 test\tp2\generales\30_operaciones_aritmeticas_ulongint.exe
 test\tp2\generales\aritmetica.exe
 ```
@@ -227,8 +232,6 @@ test\tp2\verificacion_r17_asig_expresiones\13_colision_cadena_constante.exe
 test\tp2\verificacion_r17_asig_expresiones\15_concatenadas_valida_tema17.exe
 test\tp2\verificacion_r17_asig_expresiones\17_en_invocacion.exe
 test\tp2\verificacion_r17_asig_expresiones\18_estructura_respetada.exe
-test\tp2\verificacion_r17_asig_expresiones\colision_cadena_constante.exe
-test\tp2\verificacion_r17_asig_expresiones\estructura_respetada.exe
 ```
 
 ## test/tp2/verificacion_r19_param_reales
@@ -243,6 +246,7 @@ test\tp2\verificacion_r19_param_reales\02_estructura_respetada.exe
 ```text
 test\tp2\verificacion_r23_enums\01_dos_tipos_validos.exe
 test\tp2\verificacion_r23_enums\03_estructura_respetada.exe
+test\tp2\verificacion_r23_enums\06_enum_100_valores.exe
 ```
 
 ## test/tp2/verificacion_r33_conversion
@@ -252,4 +256,3 @@ test\tp2\verificacion_r33_conversion\02_en_asignacion.exe
 test\tp2\verificacion_r33_conversion\03_en_condicion_if.exe
 test\tp2\verificacion_r33_conversion\06_todf_limite_magnitud_ulongint.exe
 ```
-
