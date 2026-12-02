@@ -70,6 +70,18 @@ public class GeneradorAssembler {
     private final Set<String> objetosThis = new LinkedHashSet<>();
     private Entorno.FuncionDeclarada funcionActual = null;
 
+    private static class SubrutinaAbierta {
+        final Entorno.FuncionDeclarada declaracion;
+        final String etiquetaContinuacion;
+
+        SubrutinaAbierta(Entorno.FuncionDeclarada declaracion, String etiquetaContinuacion) {
+            this.declaracion = declaracion;
+            this.etiquetaContinuacion = etiquetaContinuacion;
+        }
+    }
+
+    private final Deque<SubrutinaAbierta> subrutinasAbiertas = new ArrayDeque<>();
+
     private final Map<String, String> cadenasErrorPorTexto = new HashMap<>();
     private int contadorCadenasError = 0;
 
@@ -104,6 +116,7 @@ public class GeneradorAssembler {
         parametrosPendientes.clear();
         objetosThis.clear();
         funcionActual = null;
+        subrutinasAbiertas.clear();
         for (ResultadoTerceto r : resultados.values()) {
             if (r.produceValor() && r.tipoAsmDato() != null) {
                 auxPorTerceto.put(r.getIndice(), r.nombreAuxiliar());
@@ -275,7 +288,6 @@ public class GeneradorAssembler {
         salida.append("start:\n");
         salida.append("    jmp main_inicio\n");
 
-        boolean dentroSubrutina = false;
         boolean mainInicioEmitido = false;
 
         for (int i = 0; i < tercetos.size(); i++) {
@@ -289,7 +301,7 @@ public class GeneradorAssembler {
             boolean produceValor = r != null && r.produceValor();
             String tipo = r != null ? r.getTipo() : Tipos.INDEFINIDO;
 
-            if (!dentroSubrutina && !mainInicioEmitido
+            if (subrutinasAbiertas.isEmpty() && !mainInicioEmitido
                     && !"PROGRAMA".equals(op) && !"FIN_PROGRAMA".equals(op)
                     && !"CLASE".equals(op) && !"FIN_CLASE".equals(op)
                     && !"FUNCION".equals(op) && !"METODO".equals(op)
@@ -340,12 +352,10 @@ public class GeneradorAssembler {
                     break;
                 case "FUNCION":
                 case "METODO":
-                    dentroSubrutina = true;
                     emitirPrologo(numero, op, op1);
                     break;
                 case "FIN_FUNCION":
                 case "FIN_METODO":
-                    dentroSubrutina = false;
                     emitirFinFuncion(numero);
                     break;
                 case "ret":
@@ -1160,7 +1170,6 @@ public class GeneradorAssembler {
 
     private void emitirPrologo(int numero, String operador, Object nombre) {
         Entorno.FuncionDeclarada f = declaracionPorTerceto.get(numero);
-        funcionActual = f;
         String etiqueta = f != null ? etiquetaPorDeclaracion.get(f) : null;
         if (etiqueta == null) {
             etiqueta = ("METODO".equals(operador) ? "mt_" : "fn_")
@@ -1168,6 +1177,16 @@ public class GeneradorAssembler {
         }
         Integer frame = f != null ? framePorDeclaracion.get(f) : null;
         int bytes = frame != null ? frame : 0;
+
+        // Una subrutina declarada dentro de otra se emite donde aparece su declaracion,
+        // en medio del codigo de la contenedora: esta la saltea para no caer en su prologo.
+        String continuacion = null;
+        if (!subrutinasAbiertas.isEmpty()) {
+            continuacion = "tras_" + etiqueta;
+            salida.append("    jmp ").append(continuacion).append("\n");
+        }
+        subrutinasAbiertas.push(new SubrutinaAbierta(f, continuacion));
+        funcionActual = f;
 
         salida.append(etiqueta).append(":\n");
         salida.append("    push ebp\n");
@@ -1188,7 +1207,14 @@ public class GeneradorAssembler {
         salida.append("fin_").append(sufijo).append(":\n");
         salida.append("    leave\n");
         salida.append("    ret\n");
-        funcionActual = null;
+
+        SubrutinaAbierta cerrada = subrutinasAbiertas.poll();
+        if (cerrada != null && cerrada.etiquetaContinuacion != null) {
+            salida.append(cerrada.etiquetaContinuacion).append(":\n");
+        }
+        // Al cerrar una subrutina anidada, el contexto vuelve a ser el de su contenedora.
+        SubrutinaAbierta contenedora = subrutinasAbiertas.peek();
+        funcionActual = contenedora != null ? contenedora.declaracion : null;
     }
 
     private void emitirRet(Object valorIR) {
