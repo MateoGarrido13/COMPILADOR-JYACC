@@ -106,8 +106,8 @@ typedef valores100 = [
 
 valores100 a, b, c;
 begin
-    a := 1\$ul;
-    b := 50\$ul;
-    c := 100\$ul;
+    a := 1$ul;
+    b := 50$ul;
+    c := 100$ul;
     pout({ok});
 end
