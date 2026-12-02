@@ -2,7 +2,7 @@
 
 Compilador desarrollado para la materia Compiladores e Intérpretes, de la carrera Ingeniería en Sistemas de la Facultad de Ciencias Exactas de la UNICEN.
 
-El programa lee un archivo fuente del lenguaje definido en los trabajos prácticos de la cursada 2026 y encadena el analizador léxico del TP1 con el analizador sintáctico del TP2. El léxico reconoce los tokens con una matriz de transiciones. El sintáctico es un parser LALR(1) generado con BYACC/J a partir de la gramática del grupo. La salida por consola incluye el fuente numerado, tokens, estructuras, errores, tabla de símbolos y tercetos. El `.asm` se escribe solo cuando la compilación no tiene errores. Detalles en `docs/TP4/DECISIONES_6.0.md`.
+El programa lee un archivo fuente del lenguaje definido en los trabajos prácticos de la cursada 2026 y encadena el analizador léxico del TP1 con el analizador sintáctico del TP2. El léxico reconoce los tokens con una matriz de transiciones. El sintáctico es un parser LALR(1) generado con BYACC/J a partir de la gramática del grupo. La salida por consola incluye los errores de compilación, la representación intermedia (tercetos) y la tabla de símbolos. El `.asm` se escribe solo cuando la compilación no tiene errores.
 
 Los temas particulares del grupo son los enteros `ulongint`, los reales `doublef`, las cadenas de una línea, los comentarios multilínea, la sentencia `repeat`/`while`, la asignación de expresiones dentro de expresiones, el orden de evaluación de los parámetros, las enumeraciones, las clases, el acceso a atributos con punto, la herencia múltiple con prefijo y la conversión explícita `todf`.
 
@@ -97,7 +97,7 @@ El `.asm` se genera al lado del `.txt`; incluirlo en el paquete que se entregue.
 
 ### Scripts de pruebas y generacion de ejecutables
 
-`test_individual.sh` y `test_todos.sh` automatizan los pasos 1 a 3 descritos arriba: compilador a `.asm`, MASM32 a `.obj` y linker a `.exe`. Se ejecutan desde Git Bash / MSYS2, usan MASM32 instalado en `C:\masm32` por defecto y aceptan `MASM_DIR` para cambiar esa ubicacion. Los archivos generados quedan al lado de cada fuente; los scripts no ejecutan los `.exe`.
+`test_individual.sh` y `test_todos.sh` automatizan los pasos 1 a 3 descritos arriba: compilador a `.asm`, MASM32 a `.obj` y linker a `.exe`. Se ejecutan desde Git Bash / MSYS2, usan MASM32 instalado en `C:\masm32` por defecto y aceptan `MASM_DIR` para cambiar esa ubicacion. Los archivos generados quedan al lado de cada fuente; estos scripts no ejecutan los `.exe`.
 
 #### `test_individual.sh`
 
@@ -119,7 +119,18 @@ Busca recursivamente todos los archivos `.txt` bajo `test/` y aplica a cada uno 
 
 Antes de procesar cada fuente elimina sus `.obj` y `.exe` anteriores. Si una etapa falla, marca ese fuente como `SKIP` y continua con los demas; al final informa cuántos `.asm`, `.obj` y `.exe` genero y el total de fallos u omisiones. Como `test/` incluye casos invalidos, algunos `ASM SKIP` son esperables. Los fallos por fuente se muestran en el resumen, pero no hacen que el script termine con un codigo de salida global distinto de cero.
 
-Ambos scripts ocultan la salida detallada del compilador, MASM y linker, por lo que `SKIP` identifica la etapa fallida, pero no muestra el mensaje de error de esa herramienta. Para cambiar la ubicacion de MASM32:
+#### `ejecutar_test.sh`
+
+Procesa un unico fuente, muestra por consola los errores de compilación, los tercetos y la tabla de símbolos, y luego ejecuta el `.exe` generado precedido por el encabezado `=== SALIDA DE EJECUCIÓN ===`:
+
+```bash
+./ejecutar_test.sh test/tp2/generales/aritmetica.txt
+./ejecutar_test.sh test/tp2/generales/aritmetica.exe
+```
+
+Si la compilación tiene errores, no se genera el `.asm` y el script no ejecuta ningún `.exe`. Si falla el ensamblado o el enlace, informa la etapa y tampoco ejecuta.
+
+Los scripts de generación `test_individual.sh` y `test_todos.sh` ocultan la salida detallada del compilador, MASM y linker, por lo que `SKIP` identifica la etapa fallida, pero no muestra el mensaje de error de esa herramienta. Para cambiar la ubicacion de MASM32:
 
 ```bash
 MASM_DIR=/c/masm32 ./test_todos.sh
