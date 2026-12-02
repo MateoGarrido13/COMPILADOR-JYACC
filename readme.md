@@ -108,27 +108,11 @@ fuente.txt
     → ejecutar el .exe        solo ejecutar_test.sh
 ```
 
-`test_individual.sh` y `test_todos.sh` cubren hasta el `.exe` (pasos 1 a 3). `ejecutar_test.sh` agrega el paso 4. Se corren desde Git Bash / MSYS2, con MASM32 en `C:\masm32` por defecto (`MASM_DIR` para cambiarlo).
-
-#### `test_individual.sh`
-
-Un solo `.txt`. Borra `.obj` y `.exe` previos (no el `.asm`), oculta la salida del compilador y de MASM, e informa `OK` o `SKIP` por etapa:
-
-```bash
-./test_individual.sh test/tp2/generales/aritmetica.txt
-```
-
-#### `test_todos.sh`
-
-Todos los `.txt` bajo `test/`. Misma limpieza y mismas etapas. `ASM SKIP` es esperable en casos inválidos. El script no falla el proceso por esos skips:
-
-```bash
-./test_todos.sh
-```
+El script principal es `ejecutar_test.sh`: listing completo del compilador y, si se genera el `.exe`, lo ejecuta. `test_individual.sh` y `test_todos.sh` solo llegan hasta el `.exe` (pasos 1 a 3) y ocultan esa salida. Se corren desde Git Bash / MSYS2, con MASM32 en `C:\masm32` por defecto (`MASM_DIR` para cambiarlo).
 
 #### `ejecutar_test.sh`
 
-Un solo caso, de punta a punta. Acepta la ruta de un `.txt` o la de un `.exe` (usa el `.txt` del mismo nombre). Borra `.asm`, `.obj` y `.exe` previos. Muestra el listing del compilador y, si hay `.exe`, lo corre:
+Un solo caso, de punta a punta. Es el que conviene usar para ver el output detallado y la ejecución del programa. Acepta la ruta de un `.txt` o la de un `.exe` (usa el `.txt` del mismo nombre). Borra `.asm`, `.obj` y `.exe` previos. Muestra el listing del compilador y, si hay `.exe`, lo corre:
 
 ```bash
 ./ejecutar_test.sh test/tp2/generales/aritmetica.txt
@@ -165,6 +149,22 @@ MASM_DIR=/c/masm32 ./test_todos.sh
 MASM_DIR=/c/masm32 ./test_individual.sh test/tp2/generales/aritmetica.txt
 ```
 
+#### `test_individual.sh`
+
+Un solo `.txt`. Borra `.obj` y `.exe` previos (no el `.asm`), oculta la salida del compilador y de MASM, e informa `OK` o `SKIP` por etapa. No ejecuta el `.exe`:
+
+```bash
+./test_individual.sh test/tp2/generales/aritmetica.txt
+```
+
+#### `test_todos.sh`
+
+Todos los `.txt` bajo `test/`. Misma limpieza y mismas etapas. `ASM SKIP` es esperable en casos inválidos. El script no falla el proceso por esos skips y no ejecuta los `.exe`:
+
+```bash
+./test_todos.sh
+```
+
 Una lista de rutas que llegan a `.exe` (compilador sin errores, MASM y link), agrupadas por carpeta, está en `tests_con_exe.md`.
 
 ---
@@ -181,7 +181,7 @@ Desde la carpeta que contiene `compilador.exe`:
 compilador.exe test\tp2\generales\aritmetica.txt
 ```
 
-El argumento es la ruta del archivo fuente. Si no se pasa ninguno, el programa busca `input.txt` en la carpeta actual. Eso alcanza para ver la consola y, si no hay errores, el `.asm`. Para `.obj`, `.exe` y ejecutar, usar los Pasos 2 a 4 o `ejecutar_test.sh`.
+El argumento es la ruta del archivo fuente. Si no se pasa ninguno, el programa busca `input.txt` en la carpeta actual. Eso alcanza para ver la consola y, si no hay errores, el `.asm`. Para listing detallado, `.obj`, `.exe` y ejecutar el programa si se genera, usar `ejecutar_test.sh`. Los Pasos 2 a 4 cubren el pipeline a mano.
 
 ### Catálogo de `test/`
 

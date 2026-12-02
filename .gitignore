@@ -6,6 +6,7 @@ NOTAS_EVAL/
 *.exe
 *.asm
 *.obj
+*.kate-swp
 
 # Entregable y ejemplos generados: sí se versionan
 !compilador.exe
