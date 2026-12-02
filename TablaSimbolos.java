@@ -191,7 +191,9 @@ public class TablaSimbolos {
         if (limpio.isEmpty()) {
             limpio = "sym" + entrada.puntero;
         }
-        if (Character.isDigit(limpio.charAt(0))) {
+        if (entrada.uso == EntradaTabla.Uso.CADENA) {
+            limpio = prefijo + limpio;
+        } else if (Character.isDigit(limpio.charAt(0))) {
             limpio = prefijo + limpio;
         } else if (RESERVADAS_ASM.contains(limpio.toLowerCase(Locale.ROOT))) {
             limpio = prefijo + limpio;

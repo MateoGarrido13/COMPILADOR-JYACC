@@ -1,9 +1,9 @@
-{{ E2E: cadenas cuyo texto coincide con una palabra reservada de MASM.
-   El compilador usa ese texto como etiqueta del .asm.
-   Si la palabra no esta en su lista, MASM rechaza el archivo y no hay .exe.
-   Los errores de abajo se midieron ensamblando cada etiqueta por separado:
-   en un unico .asm, el primer fallo puede ocultar o cambiar los siguientes.
-   x y d no son palabras reservadas: esas dos cadenas no producen error. }}
+{{ E2E: una cadena entre llaves es siempre una cadena, aunque el texto
+   coincida con una palabra reservada o un tipo.
+   La etiqueta del .asm lleva el prefijo s_ (s_c, s_stdcall, s_end).
+   El texto impreso sigue siendo el de las llaves.
+   El error anotado en cada grupo es el que MASM daria si la etiqueta
+   fuera la palabra sola, sin ese prefijo. }}
 prog
 ulongint n;
 begin
