@@ -135,7 +135,29 @@ Un solo caso, de punta a punta. Acepta la ruta de un `.txt` o la de un `.exe` (u
 ./ejecutar_test.sh test/tp2/generales/aritmetica.exe
 ```
 
-Consola, en orden: `=== ERRORES DE COMPILACIÓN ===`, tercetos, tabla de símbolos; si el programa corre, `=== SALIDA DE EJECUCIÓN ===` y `=== FIN DE EJECUCIÓN (código N) ===`. Si no hay `.asm`, o fallan MASM o el link, corta e informa la etapa (`COMPILACION FALLIDA`, `ENSAMBLADO FALLIDO`, `ENLACE FALLIDO`). El código de salida del script es el del `.exe` cuando este llega a ejecutarse (0 normal; 1 overflow de suma; 2 overflow float; 3 resta negativa; 4 enum inválido).
+Consola de `compilador.exe`, en este orden:
+
+```text
+=== ERRORES DE COMPILACIÓN ===
+Sin errores.
+```
+
+Si hay fallos, en lugar de `Sin errores.` aparecen líneas `Línea N: Error: …`. El bloque `=== ADVERTENCIAS ===` (`Línea N: Warning: …`) sale solo si hay avisos. Después, siempre:
+
+```text
+=== REPRESENTACIÓN INTERMEDIA (TERCETOS) ===
+=== TABLA DE SÍMBOLOS ===
+```
+
+`ejecutar_test.sh` muestra ese listing. Si llega a `.exe`:
+
+```text
+=== SALIDA DE EJECUCIÓN ===
+…salida del programa…
+=== FIN DE EJECUCIÓN (código N) ===
+```
+
+Si la compilación tiene errores, no hay `.asm` y corta con `No se genero …asm: la compilacion tiene errores.` MASM o el link: `ENSAMBLADO FALLIDO` / `ENLACE FALLIDO`. `COMPILACION FALLIDA` solo si `compilador.exe` no arranca. El código N es el del `.exe` (0 normal; 1 overflow de suma; 2 overflow float; 3 resta negativa; 4 enum inválido).
 
 ```bash
 MASM_DIR=/c/masm32 ./ejecutar_test.sh test/tp2/generales/aritmetica.txt
@@ -175,7 +197,7 @@ Cada caso es un `.txt` del lenguaje. Cualquiera se puede pasar a `compilador.exe
 Ejemplos:
 
 ```bat
-compilador.exe test\tp1\verificacion_constantes_ulongint\limites_validos.txt
+compilador.exe test\tp1\verificacion_constantes_ulongint\05_limites_validos.txt
 compilador.exe test\semantica\estructuras\01_repeat_simple.txt
 ```
 

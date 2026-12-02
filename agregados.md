@@ -14,7 +14,7 @@ Este documento resume los tests creados, renombrados y modificados durante esta 
 - `03_caracter_invalido_suelto.txt` — antes `caracter_invalido_suelto.txt`
 
 **Creados:**
-- `04_redeclaracion_ulongint_mismo_ambito.txt` — intenta declarar dos variables `ulongint` con el mismo identificador en el mismo ámbito; espera error semántico de redeclaración.
+- `01_redeclaracion_ulongint_mismo_ambito.txt` — declara dos variables `ulongint` con el mismo identificador en el mismo ámbito; compila sin errores (una sola entrada `x:main`).
 - `05_declaracion_500_variables_ulongint.txt` — declara 500 variables `ulongint` (`v0001` a `v0500`) en el mismo ámbito; espera compilación sin errores de redeclaración.
 
 **Modificados (comentario de comportamiento esperado agregado al inicio):**
