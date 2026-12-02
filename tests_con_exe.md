@@ -48,6 +48,12 @@ test\chequeos_ejecucion\h_enum_asignacion\03_enum_doublef_valido.exe
 test\chequeos_ejecucion\h_enum_asignacion\04_enum_doublef_invalido.exe
 ```
 
+## test/chequeos_ejecucion/i_doublef_underflow_repeat_while
+
+```text
+test\chequeos_ejecucion\i_doublef_underflow_repeat_while\01_doublef_underflow_repeat_while.exe
+```
+
 ## test/e2e
 
 ```text
@@ -55,6 +61,12 @@ test\e2e\02_formatos_doublef.exe
 test\e2e\04_operaciones_aritmeticas.exe
 test\e2e\05_programa_extenso_300.exe
 test\e2e\prueba_cadenas_con_reservadas.exe
+```
+
+## test/semantica/asignaciones
+
+```text
+test\semantica\asignaciones\27_division_sucesiva_doublef.exe
 ```
 
 ## test/semantica/atributos_herencia
@@ -67,7 +79,11 @@ test\semantica\atributos_herencia\05_metodo_heredado_prefijado_con_orden.exe
 test\semantica\atributos_herencia\08_prueba_funcion_anidada.exe
 test\semantica\atributos_herencia\10_prueba_local_eliminada.exe
 test\semantica\atributos_herencia\11_prueba_variable_en_main.exe
+test\semantica\atributos_herencia\15_asignacion_encadenada_atributos.exe
 test\semantica\atributos_herencia\16_operacion_aritmetica_atributos.exe
+test\semantica\atributos_herencia\17_atributo_parametro_funcion.exe
+test\semantica\atributos_herencia\19_herencia_atributo_x_niveles.exe
+test\semantica\atributos_herencia\20_metodo_sobrescrito.exe
 ```
 
 ## test/semantica/estructuras
@@ -155,6 +171,7 @@ test\test_tp_4\Objetos_atributos\01_copia_estructural.exe
 test\test_tp_4\Objetos_atributos\02_atributo_doublef.exe
 test\test_tp_4\Objetos_atributos\03_herencia_atributos.exe
 test\test_tp_4\Objetos_atributos\04_copia_con_herencia.exe
+test\test_tp_4\Objetos_atributos\05_copia_estructural_compatible_4_atributos.exe
 ```
 
 ## test/test_tp_4/Salida_consola
@@ -178,12 +195,15 @@ test\test_tp_4\Salida_consola\11_pout_dentro_de_funcion.exe
 ```text
 test\tp1\verificacion_constantes_doublef\03_limites_validos.exe
 test\tp1\verificacion_constantes_doublef\04_calculos_combinados_doublef.exe
+test\tp1\verificacion_constantes_doublef\05_declaracion_500_variables_doublef.exe
+test\tp1\verificacion_constantes_doublef\06_operador_unario_doublef.exe
 ```
 
 ## test/tp1/verificacion_constantes_ulongint
 
 ```text
 test\tp1\verificacion_constantes_ulongint\01_redeclaracion_ulongint_mismo_ambito.exe
+test\tp1\verificacion_constantes_ulongint\02_declaracion_500_variables_ulongint.exe
 test\tp1\verificacion_constantes_ulongint\05_limites_validos.exe
 ```
 
@@ -204,6 +224,8 @@ test\tp1\verificaciones_comentarios_cadenas\05_comentarios_validos.exe
 test\tp1\verificaciones_comentarios_cadenas\06_guion_bajo_en_comentario_y_cadena.exe
 test\tp1\verificaciones_comentarios_cadenas\08_cadena_caracteres_especiales.exe
 test\tp1\verificaciones_comentarios_cadenas\09_cadena_barra_n.exe
+test\tp1\verificaciones_comentarios_cadenas\10_comentarios_alineados.exe
+test\tp1\verificaciones_comentarios_cadenas\12_comentario_con_cadena_dentro.exe
 ```
 
 ## test/tp1/verificaciones_palabras_reservadas
@@ -239,6 +261,8 @@ test\tp2\verificacion_r17_asig_expresiones\18_estructura_respetada.exe
 ```text
 test\tp2\verificacion_r19_param_reales\01_asignacion_en_parametros.exe
 test\tp2\verificacion_r19_param_reales\02_estructura_respetada.exe
+test\tp2\verificacion_r19_param_reales\10_funcion_50_parametros.exe
+test\tp2\verificacion_r19_param_reales\12_parametro_real_suma_variables.exe
 ```
 
 ## test/tp2/verificacion_r23_enums

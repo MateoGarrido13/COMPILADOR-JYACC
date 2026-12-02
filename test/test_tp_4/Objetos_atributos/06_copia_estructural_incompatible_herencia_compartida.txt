@@ -15,12 +15,12 @@ begin
     extends a;
     ulongint c2;
 end;
-b objB;
-c objC;
+b objb;
+c objc;
 begin
-    objB.a1 := 1$ul;
-    objB.b2 := 2$ul;
-    objB.b3 := 3$ul;
-    objC := objB;
+    objb.a.a1 := 1$ul;
+    objb.b2 := 2$ul;
+    objb.b3 := 3$ul;
+    objc := objb;
     pout({ok});
 end

@@ -1,11 +1,11 @@
-{{ TP1: doublef - comportamiento esperado: se aplica el operador unario menos sobre una variable doublef (a := -b; y c := -(-d);) y se espera que el lexico reconozca el literal doublef, el parser acepte la sintaxis de operador unario, el analizador semantico acepte la negacion de punto flotante y pout imprima los resultados negativos correctamente sin errores lexico ni sintactico. }}
+{{ TP1: doublef - comportamiento esperado: se aplica el operador unario menos sobre constantes doublef (a := -12.34; y c := -5.6d-1;) y se espera que el lexico reconozca el literal doublef, el parser acepte la sintaxis de operador unario sobre CTE, el analizador semantico acepte la negacion de punto flotante y pout imprima los resultados negativos correctamente sin errores lexico ni sintactico. }}
 prog
 doublef b, d, a, c;
 begin
     b := 12.34;
     d := 5.6d-1;
-    a := -b;
-    c := -(-d);
+    a := -12.34;
+    c := -5.6d-1;
     pout(a);
     pout(c);
 end

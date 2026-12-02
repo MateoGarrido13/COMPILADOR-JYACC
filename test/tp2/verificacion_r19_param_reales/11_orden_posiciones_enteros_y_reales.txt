@@ -10,7 +10,7 @@ begin
     x := 1$ul;
     y := 2$ul;
     z := 3$ul;
-    r := suma3(x, y, z)[1,2,3];
+    r := suma3(x, y, z)[1$ul,2$ul,3$ul];
     pout(r);
     r := suma3(x, y, z)[1.0,2.0,3.0];
     pout(r);

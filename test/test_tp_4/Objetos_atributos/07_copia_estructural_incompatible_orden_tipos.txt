@@ -12,16 +12,6 @@ begin
     doublef var_2;
     ulongint var_3;
 end;
-a objA;
-b objB;
-begin
-    objA.var_1 := 1$ul;
-    objA.var_2 := 2$ul;
-    objA.var_3 := 3$ul;
-    objB := objA;
-    pout({ok});
-end
-
 class c
 begin
     extends a;
@@ -32,13 +22,19 @@ begin
     extends b;
     ulongint var_4;
 end;
-c objC;
-d objD;
+a obja;
+b objb;
+c objc;
+d objd;
 begin
-    objC.var_1 := 1$ul;
-    objC.var_2 := 2$ul;
-    objC.var_3 := 3$ul;
-    objC.var_4 := 4.0;
-    objD := objC;
+    obja.var_1 := 1$ul;
+    obja.var_2 := 2$ul;
+    obja.var_3 := 3$ul;
+    objb := obja;
+    objc.a.var_1 := 1$ul;
+    objc.a.var_2 := 2$ul;
+    objc.a.var_3 := 3$ul;
+    objc.var_4 := 4.0;
+    objd := objc;
     pout({ok});
 end

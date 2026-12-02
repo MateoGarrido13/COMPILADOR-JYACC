@@ -18,16 +18,16 @@ begin
     ulongint a3;
     ulongint a4;
 end;
-a objA;
-b objB;
+a obja;
+b objb;
 begin
-    objA.a1 := 1$ul;
-    objA.a2 := 2$ul;
-    objA.a3 := 3$ul;
-    objA.a4 := 4$ul;
-    objB := objA;
-    pout(objB.c1);
-    pout(objB.c2);
-    pout(objB.b3);
-    pout(objB.b4);
+    obja.a1 := 1$ul;
+    obja.a2 := 2$ul;
+    obja.a3 := 3$ul;
+    obja.a4 := 4$ul;
+    objb := obja;
+    pout(objb.c.c1);
+    pout(objb.c.c2);
+    pout(objb.b3);
+    pout(objb.b4);
 end

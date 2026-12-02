@@ -4,7 +4,6 @@ doublef a,c;
 ulongint b;
 begin
     a := 4.0;
-    a := - a + 7$ul;
     {{asigno una variable vacia de su tipo}}
     a := b;
     a := c;

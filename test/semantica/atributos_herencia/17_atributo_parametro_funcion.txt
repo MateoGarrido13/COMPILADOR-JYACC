@@ -13,7 +13,7 @@ end;
 begin
     p1.x := 42$ul;
     pout(p1.x);
-    p1.x := incrementar_cero(p1.x);
+    p1.x := incrementar_cero(p1.x)[1$ul];
     pout(p1.x);
     pout(p1.x);
 end

@@ -26,9 +26,9 @@ begin
     pout(obj.a.x);
     pout(obj.b.x);
     pout(obj.c.x);
-    obj.a.x := incrementar_x(obj.a.x);
-    obj.b.x := incrementar_x(obj.b.x);
-    obj.c.x := incrementar_x(obj.c.x);
+    obj.a.x := incrementar_x(obj.a.x)[1$ul];
+    obj.b.x := incrementar_x(obj.b.x)[1$ul];
+    obj.c.x := incrementar_x(obj.c.x)[1$ul];
     pout(obj.a.x);
     pout(obj.b.x);
     pout(obj.c.x);

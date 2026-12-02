@@ -8,8 +8,8 @@ class a
 begin
     b atributo_b;
 end;
-a objA;
+a obja;
 begin
-    objA.atributo_b.x := 42$ul;
-    pout(objA.atributo_b.x);
+    obja.atributo_b.x := 42$ul;
+    pout(obja.atributo_b.x);
 end

@@ -9,6 +9,6 @@ ulongint a, b, r;
 begin
     a := 10$ul;
     b := 20$ul;
-    r := suma2(a + b, a)[2,1];
+    r := suma2(a + b, a)[2$ul,1$ul];
     pout(r);
 end
