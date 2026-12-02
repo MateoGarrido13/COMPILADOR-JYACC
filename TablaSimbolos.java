@@ -51,7 +51,8 @@ public class TablaSimbolos {
             "offset","addr","invoke","include","data","code","assume","segment","ends","equ","dup",
             "fld","fstp","fst","fild","fistp","fadd","fsub","fmul","fdiv","fcom","fcomp","ftst","fxam","fstsw","sahf",
             "and","or","xor","not","neg","inc","dec","lea","nop","test",
-            "if","else","endif","while","endw","repeat","until",".data",".code",".386",".model","flat","stdcall","option","casemap","none"));
+            "if","else","endif","while","endw","repeat","until",".data",".code",".386",".model","flat","stdcall","option","casemap","none",
+            "c"));
 
     public TablaSimbolos() {
         tabla = new LinkedHashMap<>();
@@ -190,7 +191,9 @@ public class TablaSimbolos {
         if (limpio.isEmpty()) {
             limpio = "sym" + entrada.puntero;
         }
-        if (Character.isDigit(limpio.charAt(0))) {
+        if (entrada.uso == EntradaTabla.Uso.CADENA) {
+            limpio = prefijo + limpio;
+        } else if (Character.isDigit(limpio.charAt(0))) {
             limpio = prefijo + limpio;
         } else if (RESERVADAS_ASM.contains(limpio.toLowerCase(Locale.ROOT))) {
             limpio = prefijo + limpio;
@@ -269,12 +272,35 @@ public class TablaSimbolos {
             return v == null ? "0" : v.toString();
         }
         if (Tipos.DOUBLEF.equals(tipoEfectivo)) {
-
-            String s = e.lexema;
-            if (s == null) return "0.0";
-            return s.replace(Tipos.SUFIJO_ULONGINT, "");
+            return literalDoublefParaMasm(e.lexema);
         }
         return "?";
+    }
+
+    private static String literalDoublefParaMasm(String lexema) {
+        if (lexema == null) {
+            return "0.0";
+        }
+        String s = lexema.trim();
+        if (s.isEmpty()) {
+            return "0.0";
+        }
+        StringBuilder sb = new StringBuilder(s.length() + 1);
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch == 'd' || ch == 'D') {
+                sb.append('E');
+            } else {
+                sb.append(ch);
+            }
+        }
+        if (sb.charAt(0) == '.') {
+            sb.insert(0, '0');
+        } else if (sb.length() > 1 && sb.charAt(1) == '.'
+                && (sb.charAt(0) == '+' || sb.charAt(0) == '-')) {
+            sb.insert(1, '0');
+        }
+        return sb.toString();
     }
 
     public void limpiarCacheNombresAsm() {

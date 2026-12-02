@@ -41,7 +41,6 @@ begin
     pout(a);
     pout({b});
     pout(b);
-    pout({c});
     pout(c);
     pout({d});
     pout(d);
@@ -58,7 +57,7 @@ begin
     pout({j});
     pout(j);
     k := a + b;
-    l := c - d;
+    l := d - c;
     m := e * f;
     n := g / h;
     o := i + j;
@@ -76,7 +75,7 @@ begin
     pout({p});
     pout(p);
     k := a + b + c;
-    l := d - e - f;
+    l := j - e - d;
     m := g * h * i;
     n := j / k / l;
     o := m + n - p;
@@ -170,6 +169,9 @@ begin
     cn2.bonus_nieta := 60000$ul;
     pout({cb1_id_base});
     pout(cb1.id_base);
+    pout({HOLA});
+    pout({c});
+    pout(c);
     pout({cb1_valor_base});
     pout(cb1.valor_base);
     pout({cb2_id_base});

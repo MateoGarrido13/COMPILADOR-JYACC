@@ -37,6 +37,7 @@ begin
     end_if;
     z := todf(x);
     x := foo(n=1$ul, 2.5)[1$ul, 2$ul];
+    pout({aa});
     p1 := 2$ul;
     repeat
         x := x + 1$ul;
