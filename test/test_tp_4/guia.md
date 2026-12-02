@@ -24,8 +24,8 @@ Este documento explica cómo verificar que el GeneradorAssembler esqueleto de TP
 
 **Tests:**
 - `test/tp2/verificacion_r17_asig_expresiones/03_calculos_combinados.txt` — plegado de expresiones con operadores combinados
-- `test/tp2/verificacion_r17_asig_expresiones/anidamiento.txt` — asignación anidada en expresión
-- `test/tp2/verificacion_r17_asig_expresiones/en_invocacion.txt` — asignación dentro de invocación de función
+- `test/tp2/verificacion_r17_asig_expresiones/11_anidamiento.txt` — asignación anidada en expresión
+- `test/tp2/verificacion_r17_asig_expresiones/17_en_invocacion.txt` — asignación dentro de invocación de función
 
 **Reglas de testing:**
 1. Anidamiento válido: `x := (y := 5 + 3)` asigna 8 a ambas variables y muestra el resultado correcto.
@@ -37,9 +37,9 @@ Este documento explica cómo verificar que el GeneradorAssembler esqueleto de TP
 ### R19 — Orden de evaluación de parámetros
 
 **Tests:**
-- `test/tp2/verificacion_r19_param_reales/orden_sin_corchetes.txt` — orden por defecto izquierda a derecha
-- `test/tp2/verificacion_r19_param_reales/sin_orden.txt` — lista de orden vacía o inválida
-- `test/tp2/verificacion_r19_param_reales/estructura_respetada.txt` — estructura de parámetros respetada
+- `test/tp2/verificacion_r19_param_reales/06_orden_sin_corchetes.txt` — orden por defecto izquierda a derecha
+- `test/tp2/verificacion_r19_param_reales/08_sin_orden.txt` — lista de orden vacía o inválida
+- `test/tp2/verificacion_r19_param_reales/02_estructura_respetada.txt` — estructura de parámetros respetada
 
 **Reglas de testing:**
 1. Orden por defecto (1..n): sin corchetes, los parámetros se evalúan en orden fuente.
@@ -51,9 +51,9 @@ Este documento explica cómo verificar que el GeneradorAssembler esqueleto de TP
 ### R23 — Enumeraciones (`typedef` con lista de valores)
 
 **Tests:**
-- `test/tp2/verificacion_r23_enums/enum_vacio.txt` — enumeración sin valores
-- `test/tp2/verificacion_r23_enums/tipos_difieren_mayusculas.txt` — dos typedef que difieren solo en mayúsculas/minúsculas
-- `test/tp2/verificacion_r23_enums/estructura_respetada.txt` — estructura de typedef respetada
+- `test/tp2/verificacion_r23_enums/02_enum_vacio.txt` — enumeración sin valores
+- `test/tp2/verificacion_r23_enums/05_tipos_difieren_mayusculas.txt` — dos typedef que difieren solo en mayúsculas/minúsculas
+- `test/tp2/verificacion_r23_enums/03_estructura_respetada.txt` — estructura de typedef respetada
 
 **Reglas de testing:**
 1. Valor dentro del conjunto: asignar uno de los valores declarados es aceptado.
@@ -79,9 +79,9 @@ Este documento explica cómo verificar que el GeneradorAssembler esqueleto de TP
 ### R28 — Atributos de clase y acceso con punto
 
 **Tests:**
-- `test/semantica/atributos_herencia/clase_con_atributos.txt` — clase con atributos y acceso tradicional objeto.atributo
-- `test/semantica/atributos_herencia/desambiguado_tradicional_y.txt` — acceso desambiguado tradicional objeto.clase.atributo
-- `test/semantica/atributos_herencia/prueba_funcion_anidada.txt` — función anidada con ámbito
+- `test/semantica/atributos_herencia/02_clase_con_atributos.txt` — clase con atributos y acceso tradicional objeto.atributo
+- `test/semantica/atributos_herencia/04_desambiguado_tradicional_y.txt` — acceso desambiguado tradicional objeto.clase.atributo
+- `test/semantica/atributos_herencia/08_prueba_funcion_anidada.txt` — función anidada con ámbito
 
 **Reglas de testing:**
 1. Acceso a atributo propio: `objeto.atributo` lee y escribe el atributo declarado en la clase del objeto.
@@ -93,9 +93,9 @@ Este documento explica cómo verificar que el GeneradorAssembler esqueleto de TP
 ### R31 — Herencia múltiple con prefijo
 
 **Tests:**
-- `test/semantica/atributos_herencia/desambiguado_tradicional_y.txt` — desambiguado tradicional objeto.clase.atributo
-- `test/semantica/atributos_herencia/metodo_heredado_prefijado_con_orden.txt` — invocación a método heredado prefijado con orden de parámetros
-- `test/semantica/atributos_herencia/metodo_heredado_prefijado_sin_orden.txt` — método heredado prefijado sin orden de parámetros
+- `test/semantica/atributos_herencia/04_desambiguado_tradicional_y.txt` — desambiguado tradicional objeto.clase.atributo
+- `test/semantica/atributos_herencia/05_metodo_heredado_prefijado_con_orden.txt` — invocación a método heredado prefijado con orden de parámetros
+- `test/semantica/atributos_herencia/06_metodo_heredado_prefijado_sin_orden.txt` — método heredado prefijado sin orden de parámetros
 - `test/test_tp_4/herencia_circular/01_herencia_circular_directa.txt` — clase hereda de sí misma (herencia circular directa)
 - `test/test_tp_4/herencia_circular/02_herencia_circular_indirecta.txt` — a hereda de b, b hereda de a (ciclo indirecto)
 - `test/test_tp_4/herencia_circular/03_herencia_circular_tres_niveles.txt` — a hereda de b, b hereda de c, c hereda de a (ciclo de tres niveles)
@@ -110,10 +110,10 @@ Este documento explica cómo verificar que el GeneradorAssembler esqueleto de TP
 ### R33 — Conversión explícita `todf`
 
 **Tests:**
-- `test/tp2/verificacion_r33_conversion/en_asignacion.txt` — todf del lado derecho de una asignación
-- `test/tp2/verificacion_r33_conversion/en_condicion_if.txt` — todf en la condición de un if
-- `test/tp2/verificacion_r33_conversion/conversion_vacia.txt` — todf() sin argumentos (error esperado)
-- `test/tp2/verificacion_r33_conversion/lado_izquierdo.txt` — todf en lado izquierdo de asignación (error esperado)
+- `test/tp2/verificacion_r33_conversion/02_en_asignacion.txt` — todf del lado derecho de una asignación
+- `test/tp2/verificacion_r33_conversion/03_en_condicion_if.txt` — todf en la condición de un if
+- `test/tp2/verificacion_r33_conversion/01_conversion_vacia.txt` — todf() sin argumentos (error esperado)
+- `test/tp2/verificacion_r33_conversion/05_lado_izquierdo.txt` — todf en lado izquierdo de asignación (error esperado)
 
 **Reglas de testing:**
 1. Conversión válida: `todf(42$ul)` produce `42.0` y es asignable a `doublef`.
