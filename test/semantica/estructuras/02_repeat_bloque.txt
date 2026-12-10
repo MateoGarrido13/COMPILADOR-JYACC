@@ -2,20 +2,29 @@
    begin y end no generan tercetos. label_1 queda antes de la primera.
    El BI vuelve a label_1. El BF sale a label_2, antes de k := y.
    Esperado:
-   1. (label_1, --, --)
-   2. (+, x, 1$ul)
-   3. (:=, x, [2])
-   4. (+, y, x)
-   5. (:=, y, [4])
-   6. (<, y, 10$ul)
-   7. (BF, [6], label_2)
-   8. (BI, label_1, --)
-   9. (label_2, --, --)
-   10. (:=, k, y)
+   1. (PROGRAMA, --, --)
+   2. (:=, x:main, 0$ul)
+   3. (:=, y:main, 0$ul)
+   4. (label_1, --, --)
+   5. (+, x:main, 1$ul)
+   6. (:=, x:main, [5])
+   7. (+, y:main, x:main)
+   8. (:=, y:main, [7])
+   9. (<, y:main, 10$ul)
+   10. (BF, [9], label_2)
+   11. (BI, label_1, --)
+   12. (label_2, --, --)
+   13. (:=, k:main, y:main)
+   14. (pout, x:main, --)
+   15. (pout, y:main, --)
+   16. (pout, k:main, --)
+   17. (FIN_PROGRAMA, --, --)
    Sin errores. }}
 prog
 ulongint x, y, k;
 begin
+    x := 0$ul;
+    y := 0$ul;
     repeat
     begin
         x := x + 1$ul;
@@ -23,4 +32,8 @@ begin
     end
     while (y < 10$ul);
     k := y;
+
+    pout(x);
+    pout(y);
+    pout(k);
 end

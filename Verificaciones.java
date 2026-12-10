@@ -1,5 +1,4 @@
 import java.math.BigInteger;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -18,16 +17,57 @@ public class Verificaciones {
         return entorno;
     }
 
-    public void verificarAlcance(EntradaTabla id) {
+    public EntradaTabla verificarAlcance(EntradaTabla id) {
         if (id == null) {
-            return;
+            return null;
         }
         String nombre = TablaSimbolos.nombreDe(id.lexema);
-        if (ControlAmbito.alcanzable(nombre)) {
-            return;
+        EntradaTabla declaracion = entorno.resolver(nombre, Globals.AMBITO_ACTUAL);
+        if (declaracion != null) {
+            return declaracion;
         }
         int linea = id.lineaAparicion > 0 ? id.lineaAparicion : id.numeroLinea;
         reporte.error(linea, "Error de ambito '" + nombre + "' no es alcanzable");
+        return null;
+    }
+
+    public EntradaTabla resolverIdentificador(EntradaTabla id, int linea,
+            EntradaTabla.Uso... usosPermitidos) {
+        EntradaTabla declaracion = verificarAlcance(id);
+        if (declaracion == null) {
+            return null;
+        }
+        for (EntradaTabla.Uso uso : usosPermitidos) {
+            if (declaracion.uso == uso) {
+                return declaracion;
+            }
+        }
+        reporte.error(linea, "'" + TablaSimbolos.nombreDe(declaracion.lexema)
+                + "' no es un valor utilizable como factor");
+        return null;
+    }
+
+    public EntradaTabla resolverFuncion(EntradaTabla id, int linea) {
+        if (id == null) {
+            return null;
+        }
+        String nombre = TablaSimbolos.nombreDe(id.lexema);
+        EntradaTabla declaracion = entorno.resolver(nombre, Globals.AMBITO_ACTUAL);
+        if (declaracion == null) {
+            reporte.error(linea, "Funcion no declarada '" + nombre + "'");
+            return null;
+        }
+        if (declaracion.uso != EntradaTabla.Uso.FUNCION) {
+            reporte.error(linea, "Uso incorrecto de '" + nombre
+                    + "': no es una funcion");
+            return null;
+        }
+        return declaracion;
+    }
+
+    public void errorMetodoNoDeclarado(String nombre, int linea) {
+        reporte.error(linea, "Metodo no declarado o no visible '"
+                + (nombre == null ? "?" : nombre) + "'");
     }
 
     public void reportar(Reglas regla, int linea) {
@@ -35,6 +75,130 @@ public class Verificaciones {
             return;
         }
         reporte.error(linea, regla.getDescripcion());
+    }
+
+    public void errorTipos(int linea, String contexto, String esperado, String obtenido) {
+        reporte.error(linea, "Tipos incompatibles en " + contexto
+                + ": se esperaba " + texto(esperado) + " y se encontró " + texto(obtenido));
+    }
+
+    public void errorConversionTodf(int linea) {
+        reporte.error(linea, "todf solo convierte enteros a doublef");
+    }
+
+    public void errorTipoNoDeclarado(String tipo, int linea) {
+        reporte.error(linea, "tipo no declarado '" + tipo + "'");
+    }
+
+    public void errorNoEsObjeto(String nombre, int linea) {
+        reporte.error(linea, "'" + (nombre == null ? "?" : nombre) + "' no es un objeto");
+    }
+
+    public void errorAtributoInexistente(String atributo, String clase, int linea) {
+        reporte.error(linea, "atributo '" + (atributo == null ? "?" : atributo)
+                + "' no existe en la clase '" + (clase == null ? "?" : clase) + "'");
+    }
+
+    public void errorMetodoInexistente(String metodo, String clase, int linea) {
+        reporte.error(linea, "metodo '" + (metodo == null ? "?" : metodo)
+                + "' no existe en la clase '" + (clase == null ? "?" : clase) + "'");
+    }
+
+    public void errorFaltaPrefijo(String miembro, String clase, int linea) {
+        reporte.error(linea, "falta de prefijo para '" + (miembro == null ? "?" : miembro)
+                + "' en la clase '" + (clase == null ? "?" : clase) + "'");
+    }
+
+    public void errorPrefijoNoHeredado(String prefijo, String clase, int linea) {
+        reporte.error(linea, "el prefijo '" + (prefijo == null ? "?" : prefijo)
+                + "' no es una clase heredada de '" + (clase == null ? "?" : clase) + "'");
+    }
+
+    public void errorClaseBaseNoDeclarada(String nombre, int linea) {
+        reporte.error(linea, "clase base no declarada '" + (nombre == null ? "?" : nombre) + "'");
+    }
+
+    public void errorNoEsClase(String nombre, int linea) {
+        reporte.error(linea, "'" + (nombre == null ? "?" : nombre) + "' no es una clase");
+    }
+
+    public void errorHerenciaCircular(String clase, String base, int linea) {
+        reporte.error(linea, "herencia circular entre '" + (clase == null ? "?" : clase)
+                + "' y '" + (base == null ? "?" : base) + "'");
+    }
+
+    public void errorBaseRepetida(String nombre, int linea) {
+        reporte.error(linea, "clase base repetida '" + (nombre == null ? "?" : nombre) + "'");
+    }
+
+    public void registrarHerencia(List<Object> padres, int linea) {
+        Entorno.ClaseDeclarada clase = entorno.getClaseActual();
+        if (clase == null || padres == null) {
+            return;
+        }
+        for (Object elemento : padres) {
+            EntradaTabla token = ContextoRegla.comoEntrada(elemento);
+            if (token == null) {
+                continue;
+            }
+            String nombre = TablaSimbolos.nombreDe(token.lexema);
+            EntradaTabla declaracion = entorno.resolver(nombre, Globals.AMBITO_ACTUAL);
+            if (declaracion == null || declaracion.uso != EntradaTabla.Uso.CLASE) {
+                if (declaracion != null) {
+                    errorNoEsClase(nombre, linea);
+                } else {
+                    errorClaseBaseNoDeclarada(nombre, linea);
+                }
+                entorno.invalidarClase(clase);
+                continue;
+            }
+            Entorno.ClaseDeclarada base = entorno.getClase(declaracion.lexema);
+            if (base == null) {
+                errorClaseBaseNoDeclarada(nombre, linea);
+                entorno.invalidarClase(clase);
+                continue;
+            }
+            if (entorno.alcanzaClase(base, clase)) {
+                errorHerenciaCircular(clase.nombre, base.nombre, linea);
+                entorno.invalidarClase(clase);
+                continue;
+            }
+            if (!entorno.agregarBase(clase, base)) {
+                errorBaseRepetida(base.nombre, linea);
+                entorno.invalidarClase(clase);
+            }
+        }
+    }
+
+    public void errorEstructuraIncompatible(int linea, String destino,
+            String claseDestino, String claseOrigen) {
+        reporte.error(linea, "Incompatibilidad estructural en la asignación a '"
+                + destino + "': '" + claseDestino + "' y '" + claseOrigen
+                + "' no tienen la misma estructura");
+    }
+
+    public void errorRetornoFueraDeFuncion(int linea) {
+        reporte.error(linea, "Sentencia ret fuera de una funcion");
+    }
+
+    public boolean esAsignable(EntradaTabla destino) {
+        return destino != null && destino.declarado
+                && (destino.uso == EntradaTabla.Uso.VARIABLE
+                || destino.uso == EntradaTabla.Uso.PARAMETRO
+                || destino.uso == EntradaTabla.Uso.ATRIBUTO);
+    }
+
+    public void verificarAsignable(EntradaTabla destino, int linea) {
+        if (destino == null || !destino.declarado) {
+            return;
+        }
+        if (!esAsignable(destino)) {
+            reporte.error(linea, "'" + TablaSimbolos.nombreDe(destino.lexema) + "' no es asignable");
+        }
+    }
+
+    private static String texto(String tipo) {
+        return tipo == null || tipo.isEmpty() ? Tipos.INDEFINIDO : tipo;
     }
 
     public void verificarAsignacionAnidada(ExpresionDiferida expresion, int linea) {
@@ -49,68 +213,179 @@ public class Verificaciones {
         }
     }
 
-    public void verificarOrdenEvaluacion(List<Object> constantes, int cantidadParametros, int linea) {
+    public boolean verificarOrdenEvaluacion(List<Object> constantes, int cantidadParametros, int linea) {
         if (constantes == null || constantes.isEmpty()) {
             reportar(Reglas.ERR_FALTA_ORDEN_EVALUACION, linea);
-            return;
+            return false;
         }
 
-        List<Integer> posiciones = extraerPosiciones(constantes, linea);
-        if (posiciones == null) {
-            return;
-        }
-
-        Set<Integer> vistos = new HashSet<>();
-        for (Integer pos : posiciones) {
-            if (pos < 1 || pos > cantidadParametros) {
-                reporte.error(linea, "Posicion de orden de evaluacion fuera de rango: " + pos);
-                continue;
-            }
-            if (!vistos.add(pos)) {
-                reporte.error(linea, "Posicion de orden de evaluacion duplicada: " + pos);
-            }
-        }
-
-        if (vistos.size() != cantidadParametros) {
-            reporte.error(linea, "Cantidad de posiciones de orden de evaluacion (" + vistos.size()
-                    + ") no coincide con la cantidad de parametros (" + cantidadParametros + ")");
-        }
-    }
-
-    private List<Integer> extraerPosiciones(List<Object> constantes, int linea) {
-        List<Integer> posiciones = new ArrayList<>();
-        for (Object c : constantes) {
-            EntradaTabla entrada = ContextoRegla.comoEntrada(c);
+        boolean valido = true;
+        Set<BigInteger> vistos = new HashSet<>();
+        Set<BigInteger> posicionesValidas = new HashSet<>();
+        for (Object constante : constantes) {
+            EntradaTabla entrada = ContextoRegla.comoEntrada(constante);
             if (entrada == null) {
                 reporte.error(linea, "Posicion de orden de evaluacion invalida");
-                return null;
+                valido = false;
+                continue;
             }
-            BigInteger bi = Tipos.valorEntero(entrada.lexema);
-            if (bi == null) {
-                reporte.error(linea, "Posicion de orden de evaluacion no es un entero: " + entrada.lexema);
-                return null;
+            BigInteger posicion = Tipos.valorEntero(entrada.lexema);
+            if (posicion == null) {
+                reporte.error(linea, "Posicion de orden de evaluacion no es un entero: "
+                        + entrada.lexema);
+                valido = false;
+                continue;
             }
-            posiciones.add(bi.intValue());
+            if (!vistos.add(posicion)) {
+                reporte.error(linea, "Posicion de orden de evaluacion duplicada: " + posicion);
+                valido = false;
+            }
+            if (posicion.compareTo(BigInteger.ONE) < 0
+                    || posicion.compareTo(BigInteger.valueOf(cantidadParametros)) > 0) {
+                reporte.error(linea, "Posicion de orden de evaluacion fuera de rango: " + posicion);
+                valido = false;
+            } else {
+                posicionesValidas.add(posicion);
+            }
         }
-        return posiciones;
+
+        if (constantes.size() != cantidadParametros) {
+            reporte.error(linea, "Cantidad de posiciones de orden de evaluacion ("
+                    + constantes.size()
+                    + ") no coincide con la cantidad de parametros (" + cantidadParametros + ")");
+            valido = false;
+        }
+        if (posicionesValidas.size() != cantidadParametros) {
+            reporte.error(linea, "Cantidad de posiciones validas y distintas ("
+                    + posicionesValidas.size() + ") no coincide con la cantidad de parametros ("
+                    + cantidadParametros + ")");
+            valido = false;
+        }
+        return valido;
     }
 
-    public void verificarCantidadParametros(EntradaTabla funcion, List<ParametroReal> parametros, int linea) {
+    public boolean verificarCantidadParametros(EntradaTabla funcion, List<ParametroReal> parametros, int linea) {
         if (funcion == null) {
-            return;
+            return false;
         }
         String nombre = TablaSimbolos.nombreDe(funcion.lexema);
-        Entorno.FuncionDeclarada fd = entorno.getFuncion(nombre);
+        EntradaTabla declaracion = entorno.resolver(nombre, Globals.AMBITO_ACTUAL);
+        Entorno.FuncionDeclarada fd = declaracion == null ? null : entorno.getFuncion(declaracion.lexema);
         if (fd == null) {
             reporte.error(linea, "Funcion no declarada '" + nombre + "'");
-            return;
+            return false;
         }
-        int formales = fd.parametros.size();
-        int reales = parametros.size();
+        return verificarCantidadParametros(fd, parametros, linea);
+    }
+
+    public boolean verificarCantidadParametros(Entorno.FuncionDeclarada firma,
+            List<ParametroReal> parametros, int linea) {
+        if (firma == null) {
+            return false;
+        }
+        int formales = firma.parametros.size();
+        int reales = parametros == null ? 0 : parametros.size();
         if (reales != formales) {
             reporte.error(linea, "Cantidad de parametros reales (" + reales
                     + ") no coincide con los formales declarados (" + formales + ")");
+            return false;
         }
+        return true;
+    }
+
+    public EntradaTabla formalDe(Entorno.FuncionDeclarada firma, ParametroReal parametro,
+            int posicion, int linea) {
+        if (firma == null || parametro == null) {
+            return null;
+        }
+        if (parametro.nombreFormal != null) {
+            for (Entorno.Parametro formal : firma.parametros) {
+                if (parametro.nombreFormal.equals(formal.nombre)) {
+                    return formal.entrada;
+                }
+            }
+            reporte.error(linea, "Parametro formal '" + parametro.nombreFormal
+                    + "' no existe en la funcion '" + firma.nombre + "'");
+            return null;
+        }
+        if (posicion < 0 || posicion >= firma.parametros.size()) {
+            return null;
+        }
+        return firma.parametros.get(posicion).entrada;
+    }
+
+    public boolean verificarInvocacion(Entorno.FuncionDeclarada firma,
+            List<ParametroReal> parametros, List<Object> ordenRaw, int linea) {
+        boolean cantidadOk = verificarCantidadParametros(firma, parametros, linea);
+        int cantidad = firma != null ? firma.parametros.size()
+                : (parametros == null ? 0 : parametros.size());
+        boolean ordenOk = verificarOrdenEvaluacion(ordenRaw, cantidad, linea);
+        boolean repetidosOk = verificarFormalesRepetidos(parametros, linea);
+        boolean tiposOk = verificarTiposParametros(firma, parametros, linea);
+        return cantidadOk && ordenOk && repetidosOk && tiposOk
+                && formalesCompletos(parametros);
+    }
+
+    public boolean verificarFormalesRepetidos(List<ParametroReal> parametros, int linea) {
+        if (parametros == null) {
+            return true;
+        }
+        Set<String> vistos = new HashSet<>();
+        boolean valido = true;
+        for (ParametroReal parametro : parametros) {
+            if (parametro.formal == null) {
+                continue;
+            }
+            String claveFormal = parametro.formal.lexema;
+            if (!vistos.add(claveFormal)) {
+                String nombre = TablaSimbolos.nombreDe(claveFormal);
+                reporte.error(linea, "Parametro formal '" + nombre
+                        + "' repetido en la invocacion");
+                valido = false;
+            }
+        }
+        return valido;
+    }
+
+    public boolean verificarTiposParametros(Entorno.FuncionDeclarada firma,
+            List<ParametroReal> parametros, int linea) {
+        if (firma == null || parametros == null) {
+            return false;
+        }
+        boolean valido = true;
+        for (ParametroReal parametro : parametros) {
+            if (parametro.formal == null) {
+                valido = false;
+                continue;
+            }
+            String tipoFormal = entorno.tipoEfectivo(parametro.formal.tipoDato);
+            String tipoReal = entorno.tipoEfectivo(parametro.tipoReal);
+
+            if (Tipos.INDEFINIDO.equals(tipoFormal) || Tipos.INDEFINIDO.equals(tipoReal)) {
+                continue;
+            }
+            if (!Tipos.mismoTipo(tipoFormal, tipoReal)) {
+                String nombre = parametro.nombreFormal != null
+                        ? "'" + parametro.nombreFormal + "'"
+                        : "'" + TablaSimbolos.nombreDe(parametro.formal.lexema) + "'";
+                errorTipos(linea, "el parametro real " + nombre
+                        + " de '" + firma.nombre + "'", tipoFormal, tipoReal);
+                valido = false;
+            }
+        }
+        return valido;
+    }
+
+    private static boolean formalesCompletos(List<ParametroReal> parametros) {
+        if (parametros == null) {
+            return false;
+        }
+        for (ParametroReal parametro : parametros) {
+            if (parametro.formal == null) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public void verificarRangoConstante(EntradaTabla constante, int linea) {
@@ -125,9 +400,83 @@ public class Verificaciones {
         }
     }
 
-    public void verificarValoresEnumerado(List<Object> valores, int linea) {
+    public String verificarValoresEnumerado(List<Object> valores, int linea) {
         if (valores == null || valores.isEmpty()) {
             reportar(Reglas.ERR_FALTA_VALORES_ENUMERADO, linea);
+            return null;
         }
+        String tipoBase = null;
+        boolean valido = true;
+        for (Object elemento : valores) {
+            EntradaTabla valor = ContextoRegla.comoEntrada(elemento);
+            if (valor == null || valor.uso != EntradaTabla.Uso.CONSTANTE) {
+                reporte.error(linea, "El valor de una enumeracion debe ser una constante numerica");
+                valido = false;
+                continue;
+            }
+            String tipo = Tipos.tipoDeConstante(valor.lexema);
+            if (tipo == null) {
+                reporte.error(linea, "Tipo de constante invalido en la enumeracion");
+                valido = false;
+                continue;
+            }
+            if (tipoBase == null) {
+                tipoBase = tipo;
+            } else if (!Tipos.mismoTipo(tipoBase, tipo)) {
+                reporte.error(linea, "Todos los valores de la enumeracion deben tener el mismo tipo base");
+                valido = false;
+            }
+        }
+        return valido ? tipoBase : null;
+    }
+
+    public boolean verificarTipoEnumeradoDisponible(EntradaTabla id, int linea) {
+        if (entorno.nombreTipoDisponible(id)) {
+            return true;
+        }
+        String nombre = id == null ? "?" : TablaSimbolos.nombreDe(id.lexema);
+        reporte.error(linea, "Tipo enumerado redeclarado en el mismo ambito '" + nombre + "'");
+        return false;
+    }
+
+    public void reportarErrorTipoEnumerado(EntradaTabla id, int linea) {
+        String nombre = id == null ? "?" : TablaSimbolos.nombreDe(id.lexema);
+        reporte.error(linea, "No se pudo registrar el tipo enumerado '" + nombre + "'");
+    }
+
+    public boolean verificarAsignacionEnumerada(EntradaTabla destino,
+            ExpresionDiferida origen, int linea) {
+        if (destino == null || origen == null) {
+            return true;
+        }
+        Entorno.TipoEnumerado tipoDestino = entorno.getTipoEnumerado(destino.tipoDato);
+        if (tipoDestino == null) {
+            return true;
+        }
+
+        EntradaTabla operando = origen.operandoUnico();
+        if (operando == null) {
+            return true;
+        }
+        if (operando.uso == EntradaTabla.Uso.CONSTANTE) {
+            String tipoConstante = Tipos.tipoDeConstante(operando.lexema);
+            if (!Tipos.mismoTipo(tipoDestino.tipoBase, tipoConstante)) {
+                return true;
+            }
+            if (entorno.contieneValorEnumerado(destino.tipoDato, operando)) {
+                return true;
+            }
+            reporte.error(linea, "La constante '" + operando.lexema
+                    + "' no pertenece al tipo enumerado '" + tipoDestino.clave() + "'");
+            return false;
+        }
+
+        Entorno.TipoEnumerado tipoOrigen = entorno.getTipoEnumerado(operando.tipoDato);
+        if (tipoOrigen != null && !tipoDestino.clave().equals(tipoOrigen.clave())) {
+            errorTipos(linea, "la asignacion a '" + TablaSimbolos.nombreDe(destino.lexema) + "'",
+                    tipoDestino.clave(), tipoOrigen.clave());
+            return false;
+        }
+        return true;
     }
 }

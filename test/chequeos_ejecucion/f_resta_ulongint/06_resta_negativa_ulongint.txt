@@ -1,0 +1,7 @@
+{{ Chequeo runtime 5.f: resta ulongint con resultado negativo. a := 5$ul - 10$ul produce -5, que no es representable en ulongint (tipo sin signo). Se espera que en tiempo de ejecución se detecte el resultado negativo y se emita el mensaje de error correspondiente. }}
+prog
+ulongint a;
+begin
+    a := 5$ul - 10$ul;
+    pout({error});
+end

@@ -2,25 +2,34 @@
    label_1 es el primer cuerpo y label_3 el segundo.
    El segundo BI vuelve a label_3, no a label_1.
    Esperado:
-   1. (label_1, --, --)
-   2. (+, x, 1$ul)
-   3. (:=, x, [2])
-   4. (<, x, 2$ul)
-   5. (BF, [4], label_2)
-   6. (BI, label_1, --)
-   7. (label_2, --, --)
-   8. (label_3, --, --)
-   9. (+, y, 1$ul)
-   10. (:=, y, [9])
-   11. (<, y, 2$ul)
-   12. (BF, [11], label_4)
-   13. (BI, label_3, --)
-   14. (label_4, --, --)
-   15. (:=, k, x)
+   1. (PROGRAMA, --, --)
+   2. (:=, x:main, 0$ul)
+   3. (:=, y:main, 0$ul)
+   4. (label_1, --, --)
+   5. (+, x:main, 1$ul)
+   6. (:=, x:main, [5])
+   7. (<, x:main, 2$ul)
+   8. (BF, [7], label_2)
+   9. (BI, label_1, --)
+   10. (label_2, --, --)
+   11. (label_3, --, --)
+   12. (+, y:main, 1$ul)
+   13. (:=, y:main, [12])
+   14. (<, y:main, 2$ul)
+   15. (BF, [14], label_4)
+   16. (BI, label_3, --)
+   17. (label_4, --, --)
+   18. (:=, k:main, x:main)
+   19. (pout, x:main, --)
+   20. (pout, y:main, --)
+   21. (pout, k:main, --)
+   22. (FIN_PROGRAMA, --, --)
    Sin errores. }}
 prog
 ulongint x, y, k;
 begin
+    x := 0$ul;
+    y := 0$ul;
     repeat
         x := x + 1$ul;
     while (x < 2$ul);
@@ -28,4 +37,7 @@ begin
         y := y + 1$ul;
     while (y < 2$ul);
     k := x;
+    pout(x);
+    pout(y);
+    pout(k);
 end

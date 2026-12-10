@@ -4,23 +4,30 @@
    para su rama falsa y label_3 para cerrarse. label_3 y label_4
    quedan seguidas, al final del if externo.
    Esperado:
-   1. (>, a, 0$ul)
-   2. (BF, [1], label_1)
-   3. (:=, k, 1$ul)
-   4. (BI, label_4, --)
-   5. (label_1, --, --)
-   6. (>, b, 0$ul)
-   7. (BF, [6], label_2)
-   8. (:=, k, 2$ul)
-   9. (BI, label_3, --)
-   10. (label_2, --, --)
-   11. (:=, k, 3$ul)
-   12. (label_3, --, --)
-   13. (label_4, --, --)
+   1. (PROGRAMA, --, --)
+   2. (:=, a:main, 0$ul)
+   3. (:=, b:main, 0$ul)
+   4. (>, a:main, 0$ul)
+   5. (BF, [4], label_1)
+   6. (:=, k:main, 1$ul)
+   7. (BI, label_4, --)
+   8. (label_1, --, --)
+   9. (>, b:main, 0$ul)
+   10. (BF, [9], label_2)
+   11. (:=, k:main, 2$ul)
+   12. (BI, label_3, --)
+   13. (label_2, --, --)
+   14. (:=, k:main, 3$ul)
+   15. (label_3, --, --)
+   16. (label_4, --, --)
+   17. (pout, k:main, --)
+   18. (FIN_PROGRAMA, --, --)
    Sin errores. }}
 prog
 ulongint a, b, k;
 begin
+    a := 0$ul;
+    b := 0$ul;
     if (a > 0$ul)
         k := 1$ul;
     else
@@ -30,4 +37,5 @@ begin
             k := 3$ul;
         end_if;
     end_if;
+    pout(k);
 end

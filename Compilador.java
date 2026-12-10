@@ -1,9 +1,5 @@
-import java.io.BufferedReader;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 
 public class Compilador {
 
@@ -24,7 +20,7 @@ public class Compilador {
     public void compilar(String rutaFuente) {
         reporte.setEcoEnConsola(false);
         RegistroTokens.reiniciar();
-        ControlAmbito.reiniciar(tablaSimbolos);
+        ControlAmbito.reiniciar();
 
         try {
             lexico = new AnalizadorLexico(tablaSimbolos, reporte, rutaFuente);
@@ -33,8 +29,6 @@ public class Compilador {
             return;
         }
 
-        String fuente = contenidoFuenteNumerado(rutaFuente);
-
         Parser parser = new Parser(lexico, tablaAcciones, reporte);
         parser.yyparse();
         lexico.cerrar();
@@ -42,38 +36,52 @@ public class Compilador {
         GeneradorTercetos generador = new GeneradorTercetos(reporte);
         generador.generar(tablaAcciones.getReducciones());
 
-        String tokens = RegistroTokens.contenido();
-        String estructuras = reporte.contenidoEstructuras();
-        String intermedio = generador.contenido();
-        String errores = reporte.contenidoErrores();
-        String tabla = tablaSimbolos.contenido();
+        generarArchivoAsm(generador, rutaAsmPara(rutaFuente));
 
-        System.out.print(fuente);
-        System.out.println();
-        System.out.print(tokens);
-        System.out.println();
-        System.out.print(estructuras);
-        System.out.println();
-        System.out.print(errores);
-        System.out.println();
-        System.out.print(tabla);
-        System.out.println();
-        System.out.print(intermedio);
+        System.out.println("=== ERRORES DE COMPILACIÓN ===");
+        if (reporte.hayErrores()) {
+            System.out.print(reporte.contenidoErrores());
+        } else {
+            System.out.println("Sin errores.");
+        }
 
+        String advertencias = reporte.contenidoAdvertencias();
+        if (!advertencias.isEmpty()) {
+            System.out.println();
+            System.out.println("=== ADVERTENCIAS ===");
+            System.out.print(advertencias);
+        }
+
+        System.out.println();
+        System.out.println("=== REPRESENTACIÓN INTERMEDIA (TERCETOS) ===");
+        System.out.print(generador.contenido());
+
+        System.out.println();
+        System.out.println("=== TABLA DE SÍMBOLOS ===");
+        System.out.print(tablaSimbolos.contenido());
     }
 
-    private String contenidoFuenteNumerado(String rutaFuente) {
-        StringBuilder texto = new StringBuilder("Codigo fuente:\n");
-        try (BufferedReader lector = Files.newBufferedReader(Paths.get(rutaFuente), StandardCharsets.UTF_8)) {
-            String linea;
-            int numero = 1;
-            while ((linea = lector.readLine()) != null) {
-                texto.append(numero).append(": ").append(linea).append("\n");
-                numero++;
-            }
-        } catch (IOException e) {
+    private void generarArchivoAsm(GeneradorTercetos generador, String rutaAsm) {
+        if (reporte.hayErrores()) {
+            return;
         }
-        return texto.toString();
+        try {
+            GeneradorAssembler ensamblador = new GeneradorAssembler(
+                    generador.getTercetos(),
+                    this.tablaSimbolos,
+                    this.entorno,
+                    generador.getResultados());
+            ensamblador.escribirArchivo(rutaAsm);
+        } catch (IOException e) {
+            System.err.println("No se pudo generar el archivo ASM: " + e.getMessage());
+        }
+    }
+
+    private String rutaAsmPara(String rutaFuente) {
+        int separador = Math.max(rutaFuente.lastIndexOf('/'), rutaFuente.lastIndexOf('\\'));
+        int punto = rutaFuente.lastIndexOf('.');
+        String base = punto > separador ? rutaFuente.substring(0, punto) : rutaFuente;
+        return base + ".asm";
     }
 
     public TablaSimbolos getTablaSimbolos() {

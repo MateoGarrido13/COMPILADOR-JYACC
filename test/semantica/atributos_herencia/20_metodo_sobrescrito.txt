@@ -1,0 +1,25 @@
+{{ Tema 31: metodo sobrescrito en clase hija. Clase padre define metodo m que retorna 1, clase hija hereda de padre y redefine metodo m que retorna 2. Se invoca a ambos con prefijo (obj.padre.m y obj.hija.m) para verificar que cada uno ejecute su propia implementacion. }}
+prog
+class padre
+begin
+    ulongint m(ulongint p)
+    begin
+        ret(1$ul);
+    end;
+end;
+class hija
+begin
+    extends padre;
+    ulongint m(ulongint p)
+    begin
+        ret(2$ul);
+    end;
+end;
+hija obj;
+ulongint r;
+begin
+    r := obj.padre.m(0$ul)[1$ul];
+    pout(r);
+    r := obj.hija.m(0$ul)[1$ul];
+    pout(r);
+end

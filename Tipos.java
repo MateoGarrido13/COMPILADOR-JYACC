@@ -11,7 +11,7 @@ public class Tipos {
     public static final char LETRA_EXPONENTE_DOUBLEF = 'd';
 
     public static final BigInteger ULONGINT_MINIMO = BigInteger.ZERO;
-    public static final BigInteger ULONGINT_MAXIMO = new BigInteger("4294967295"); // 2^32 - 1
+    public static final BigInteger ULONGINT_MAXIMO = new BigInteger("4294967295");
 
     public static final double DOUBLEF_MINIMO_ABSOLUTO = 2.2250738585072014e-308;
     public static final double DOUBLEF_MAXIMO_ABSOLUTO = 1.7976931348623157e+308;
@@ -26,6 +26,29 @@ public class Tipos {
         return ULONGINT.equals(normalizado) || DOUBLEF.equals(normalizado);
     }
 
+    public static boolean esNumerico(String tipo) {
+        return esEntero(tipo) || esFlotante(tipo);
+    }
+
+    public static boolean esEntero(String tipo) {
+        return ULONGINT.equals(tipo);
+    }
+
+    public static boolean esFlotante(String tipo) {
+        return DOUBLEF.equals(tipo);
+    }
+
+    public static boolean mismoTipo(String a, String b) {
+        return a != null && a.equals(b);
+    }
+
+    public static String tipoEfectivo(String tipo) {
+        if (tipo == null) {
+            return INDEFINIDO;
+        }
+        return tipo;
+    }
+
     public static String tipoDeConstante(String lexema) {
         if (lexema == null) {
             return null;
@@ -37,6 +60,7 @@ public class Tipos {
         if (texto.endsWith(SUFIJO_ULONGINT)) {
             return ULONGINT;
         }
+
         if (texto.indexOf('.') >= 0) {
             return DOUBLEF;
         }

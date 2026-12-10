@@ -1,4 +1,3 @@
-// EL VALOR BOLEANO ES PARA INDICAR SI LA REGLA ES ESTRUCTURA O NO.
 public enum Reglas {
 
     PROGRAMA("Programa", true),

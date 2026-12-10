@@ -1,0 +1,14 @@
+{{ Tema 19: parametro real que es una suma entre dos variables. Se declara una funcion con dos parametros ulongint y se invoca pasando como primer argumento real la suma de dos variables (a + b), con orden de evaluacion [2,1] para verificar que el analizador acepte expresiones aritméticas como parámetros reales junto con el orden de evaluación correspondiente. }}
+prog
+ulongint function suma2(ulongint x, ulongint y)
+begin
+    ret(x + y);
+end;
+
+ulongint a, b, r;
+begin
+    a := 10$ul;
+    b := 20$ul;
+    r := suma2(a + b, a)[2$ul,1$ul];
+    pout(r);
+end

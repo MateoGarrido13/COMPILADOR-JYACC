@@ -5,24 +5,34 @@
    La etiqueta es un terceto sin operandos. El contador arranca en 1
    y el nombre es label_ concatenado con ese numero.
    Esperado:
-   1. (>, a, 0$ul)
-   2. (BF, [1], label_1)
-   3. (*, k, 5$ul)
-   4. (:=, k, [3])
-   5. (BI, label_2, --)
-   6. (label_1, --, --)
-   7. (-, j, 3$ul)
-   8. (:=, j, [7])
-   9. (label_2, --, --)
-   10. (:=, a, 3$ul)
+   1. (PROGRAMA, --, --)
+   2. (:=, a:main, 1$ul)
+   3. (:=, k:main, 2$ul)
+   4. (:=, j:main, 5$ul)
+   5. (>, a:main, 0$ul)
+   6. (BF, [5], label_1)
+   7. (*, k:main, 5$ul)
+   8. (:=, k:main, [7])
+   9. (BI, label_2, --)
+   10. (label_1, --, --)
+   11. (-, j:main, 3$ul)
+   12. (:=, j:main, [11])
+   13. (label_2, --, --)
+   14. (:=, a:main, 3$ul)
+   15. (pout, k:main, --)
+   16. (FIN_PROGRAMA, --, --)
    Sin errores. }}
 prog
 ulongint a, k, j;
 begin
+    a := 1$ul;
+    k := 2$ul;
+    j := 5$ul;
     if (a > 0$ul)
         k := k * 5$ul;
     else
         j := j - 3$ul;
     end_if;
     a := 3$ul;
+    pout(k);
 end

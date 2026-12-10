@@ -1,0 +1,13 @@
+{{ Tema 28: operacion aritmetica entre atributos de objetos de la misma clase. Se declara una clase con atributo ulongint x y dos objetos de esa clase. Se asignan valores a cada atributo y se realiza una suma entre ellos (p1.x + p2.x), pasando el resultado a pout. Se espera que el analizador acepte la operacion aritmetica entre atributos y que el tipo resultante sea ulongint. }}
+prog
+class punto
+begin
+    ulongint x;
+end;
+punto p1;
+punto p2;
+begin
+    p1.x := 10$ul;
+    p2.x := 20$ul;
+    pout(p1.x + p2.x);
+end

@@ -1,0 +1,9 @@
+{{ Tema 13: repeat con cuerpo vacio (sin sentencias entre repeat y while). Se espera que el parser reporte un error sintactico por falta de cuerpo en el ciclo. }}
+prog
+ulongint x;
+begin
+    x := 10$ul;
+    repeat
+    while (x < 0$ul);
+    pout({ok});
+end

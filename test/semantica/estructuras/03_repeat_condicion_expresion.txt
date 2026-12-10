@@ -3,23 +3,31 @@
    label_1 queda despues de la asignacion previa. El BI vuelve ahi.
    El BF sale a label_2, antes de k := x.
    Esperado:
-   1. (:=, x, 0$ul)
-   2. (label_1, --, --)
-   3. (+, x, a)
-   4. (:=, x, [3])
-   5. (*, x, 2$ul)
-   6. (<=, [5], lim)
-   7. (BF, [6], label_2)
-   8. (BI, label_1, --)
-   9. (label_2, --, --)
-   10. (:=, k, x)
+   1. (PROGRAMA, --, --)
+   2. (:=, x:main, 0$ul)
+   3. (:=, a:main, 1$ul)
+   4. (:=, lim:main, 4$ul)
+   5. (label_1, --, --)
+   6. (+, x:main, a:main)
+   7. (:=, x:main, [6])
+   8. (*, x:main, 2$ul)
+   9. (<=, [8], lim:main)
+   10. (BF, [9], label_2)
+   11. (BI, label_1, --)
+   12. (label_2, --, --)
+   13. (:=, k:main, x:main)
+   14. (pout, k:main, --)
+   15. (FIN_PROGRAMA, --, --)
    Sin errores. }}
 prog
 ulongint x, a, lim, k;
 begin
     x := 0$ul;
+    a := 1$ul;
+    lim := 4$ul;
     repeat
         x := x + a;
     while (x * 2$ul <= lim);
     k := x;
+    pout(k);
 end

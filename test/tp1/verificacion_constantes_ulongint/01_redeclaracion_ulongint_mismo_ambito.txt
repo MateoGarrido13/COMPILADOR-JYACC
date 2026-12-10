@@ -1,0 +1,8 @@
+{{ TP1: ulongint - comportamiento esperado: declarar dos variables con el mismo identificador y mismo ambito (ulongint x; ulongint x;) compila sin errores; la tabla de simbolos deja una sola entrada x:main y el programa avanza a begin. }}
+prog
+ulongint x;
+ulongint x;
+begin
+    x := 5$ul;
+    pout({ok});
+end

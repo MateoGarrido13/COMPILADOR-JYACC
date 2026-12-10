@@ -1,0 +1,96 @@
+{{ E2E: una cadena entre llaves es siempre una cadena, aunque el texto
+   coincida con una palabra reservada o un tipo.
+   La etiqueta del .asm lleva el prefijo s_ (s_c, s_stdcall, s_end).
+   El texto impreso sigue siendo el de las llaves.
+   El error anotado en cada grupo es el que MASM daria si la etiqueta
+   fuera la palabra sola, sin ese prefijo. }}
+prog
+ulongint n;
+begin
+    n := 1$ul;
+
+    {{ Controles. MASM las acepta. }}
+    pout({x});
+    pout({d});
+
+    {{ El compilador les antepone s_ y MASM ya no ve la palabra reservada.
+       stdcall  ->  s_stdcall     sin ese prefijo: error A2008: syntax error : stdcall
+       end       ->  s_end         sin ese prefijo: error A2008: syntax error : DB
+       eax       ->  s_eax         sin ese prefijo: error A2008: syntax error : eax }}
+    pout({stdcall});
+    pout({end});
+    pout({eax});
+
+    {{ Convencion de llamada. error A2008: syntax error : <palabra> }}
+    pout({c});
+    pout({syscall});
+    pout({pascal});
+    pout({fortran});
+    pout({basic});
+
+    {{ Directivas y operadores. error A2008: syntax error : <palabra> }}
+    pout({proto});
+    pout({macro});
+    pout({struc});
+    pout({struct});
+    pout({record});
+    pout({typedef});
+    pout({label});
+    pout({union});
+    pout({group});
+    pout({textequ});
+    pout({near});
+    pout({far});
+    pout({eq});
+    pout({ne});
+    pout({gt});
+    pout({lt});
+    pout({ge});
+    pout({le});
+    pout({mod});
+    pout({high});
+    pout({low});
+    pout({this});
+    pout({mask});
+    pout({width});
+    pout({length});
+    pout({size});
+    pout({type});
+    pout({sizeof});
+    pout({lengthof});
+    pout({vararg});
+
+    {{ Registros de 16 bits que el compilador no renombra.
+       error A2008: syntax error : <registro> }}
+    pout({sp});
+    pout({bp});
+    pout({si});
+    pout({di});
+
+    {{ MASM consume la palabra como directiva y el DB que sigue no encaja.
+       error A2008: syntax error : DB }}
+    pout({endm});
+    pout({org});
+    pout({align});
+    pout({public});
+    pout({extrn});
+    pout({extern});
+    pout({externdef});
+    pout({comm});
+    pout({local});
+    pout({page});
+    pout({even});
+    pout({real4});
+    pout({real8});
+    pout({real10});
+    pout({sbyte});
+    pout({sword});
+    pout({sdword});
+    pout({tbyte});
+    pout({shl});
+    pout({shr});
+
+    {{ comment abre un comentario de MASM y se traga el resto del .asm.
+       error A2088: END directive required at end of file }}
+    pout({comment});
+end

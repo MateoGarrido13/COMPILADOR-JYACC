@@ -1,0 +1,10 @@
+{{ Tema 13: repeat/while con variable no declarada en la condicion. Se espera que el analizador semantico reporte error de identificador no declarado. }}
+prog
+ulongint x;
+begin
+    x := 10$ul;
+    repeat
+        x := x - 1$ul;
+    while (y < 0$ul);
+    pout({ok});
+end

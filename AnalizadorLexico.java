@@ -99,6 +99,7 @@ public class AnalizadorLexico {
         switch (contexto.accion) {
             case 1: case 2: return new AccionEstructura(contexto).ejecutar();
             case 3: case 4: case 5: case 6: return new AccionComparador(contexto).ejecutar();
+
             case 7: case 36: return new AccionReservada(contexto).ejecutar();
             case 8: case 9: return new AccionIdentificador(contexto).ejecutar();
             case 12: case 13: case 14: case 15: case 16: case 17: case 18:
@@ -108,13 +109,20 @@ public class AnalizadorLexico {
                 return new AccionConstanteEntera(contexto).ejecutar();
             case 21: case 27: case 28: case 29: case 30: case 31: case 32: case 33: case 34: case 35:
                 return new AccionConstanteFloat(contexto).ejecutar();
+            case 37:
+                contexto.reporte.error(contexto.fuente.linea(),
+                        "Identificador invalido '" + contexto.lexema + "'");
+                return -1;
             default:
                 return new AccionSimbolo(contexto).ejecutar();
         }
     }
 
-    private int errorLexico(ContextoLexico contexto) { 
-        reporte.error(fuente.linea(), "Lexema no reconocido '" + contexto.lexema + "'");
+    private int errorLexico(ContextoLexico contexto) {
+        String texto = contexto.lexema.length() == 0
+                ? String.valueOf(contexto.caracter)
+                : contexto.lexema.toString();
+        reporte.error(fuente.linea(), "Lexema no reconocido '" + texto + "'");
         return -1;
     }
 

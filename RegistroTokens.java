@@ -33,6 +33,7 @@ public class RegistroTokens {
             return String.valueOf((char) tokenID);
         }
         if (tokenID >= 400) {
+
             return lexema.isEmpty() ? "Palabra reservada" : "Palabra reservada " + lexema;
         }
 
@@ -54,6 +55,7 @@ public class RegistroTokens {
             case Globals.DISTINTO:
                 return "Comparador !=";
             default:
+
                 return lexema.isEmpty() ? "Token" : "Token " + lexema;
         }
     }

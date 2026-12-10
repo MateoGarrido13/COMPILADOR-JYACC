@@ -24,6 +24,7 @@ public class AccionIdentificador implements AccionSemantica {
                     "Identificador invalido '" + texto + "'");
             return -1;
         }else{
+
             if (texto.length() > Tipos.LONGITUD_MAXIMA_IDENTIFICADOR) {
                 String truncado = texto.substring(0, Tipos.LONGITUD_MAXIMA_IDENTIFICADOR);
                 contexto.reporte.warning(contexto.fuente.linea(),

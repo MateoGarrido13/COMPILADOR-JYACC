@@ -1,0 +1,10 @@
+{{ TP2: ulongint - comportamiento esperado: se declaran a:=7$ul, b:=5$ul, c:=3$ul; la sentencia a ;= -(c-b) usa un operador invalido ;= en lugar de :=, por lo que el parser debe reportar un error sintactico y rechazar esa linea; la sentencia a := -a; aplica operador unario menos sobre una variable ulongint y el analizador semantico debe indicar si es valida o rechazarla por ser tipo sin signo. }}
+prog
+ulongint a, b, c;
+begin
+    a := 7$ul;
+    b := 5$ul;
+    c := 3$ul;
+    a ;= -(c-b);
+    a := -a;
+end

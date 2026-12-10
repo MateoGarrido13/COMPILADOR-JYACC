@@ -1,0 +1,8 @@
+{{ TP1: llave suelta '{' seguida de una cadena valida. Se espera que el lexico reporte un error lexico por la llave suelta '{' fuera de contexto de cadena o comentario, y que la cadena posterior {ok} sea reconocida correctamente sin afectar el resto del programa. }}
+prog
+ulongint x;
+begin
+    x := 0$ul;
+    {
+    pout({ok});
+end

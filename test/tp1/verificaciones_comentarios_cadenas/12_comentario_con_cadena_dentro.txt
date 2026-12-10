@@ -1,0 +1,9 @@
+{{ TP1: comentario multilinea que contiene literalmente llaves simples dentro. Se espera que el lexico descarte por completo el comentario y no interprete las llaves simples internas como inicio o fin de cadena. }}
+prog
+ulongint x, y;
+{{ comentario con {cadena} dentro y {otra} mas }}
+begin
+    x := 10$ul;
+    y := 20$ul;
+    pout({ok});
+end

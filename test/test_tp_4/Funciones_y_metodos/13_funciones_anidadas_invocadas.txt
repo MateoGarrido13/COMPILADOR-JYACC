@@ -1,0 +1,30 @@
+{{ TP4c: funciones declaradas dentro de otra, antes del begin de la contenedora.
+   'b' y 'd' se declaran dentro de 'a'; 'c', dentro de 'b'. Cada una se emite
+   donde se declara y el codigo de su contenedora la saltea.
+   c(5) es 6, b(5) es 12 y d(12) es 112. Salida esperada: 112 }}
+prog
+ulongint r;
+ulongint function a(ulongint n)
+    ulongint x;
+    ulongint function b(ulongint m)
+        ulongint y;
+        ulongint function c(ulongint p)
+        begin
+            ret(p + 1$ul);
+        end;
+    begin
+        y := c(m)[1$ul];
+        ret(y * 2$ul);
+    end;
+    ulongint function d(ulongint q)
+    begin
+        ret(q + 100$ul);
+    end;
+begin
+    x := b(n)[1$ul];
+    ret(d(x)[1$ul]);
+end;
+begin
+    r := a(5$ul)[1$ul];
+    pout(r);
+end

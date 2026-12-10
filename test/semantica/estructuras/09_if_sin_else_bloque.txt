@@ -2,18 +2,25 @@
    El BF salta a label_1, puesta despues de las dos asignaciones
    y delante de la que sigue al if.
    Esperado:
-   1. (>=, a, 1$ul)
-   2. (BF, [1], label_1)
-   3. (+, a, b)
-   4. (:=, k, [3])
-   5. (-, k, 1$ul)
-   6. (:=, j, [5])
-   7. (label_1, --, --)
-   8. (:=, x, j)
+   1. (PROGRAMA, --, --)
+   2. (:=, a:main, 2$ul)
+   3. (:=, b:main, 3$ul)
+   4. (>=, a:main, 1$ul)
+   5. (BF, [4], label_1)
+   6. (+, a:main, b:main)
+   7. (:=, k:main, [6])
+   8. (-, k:main, 1$ul)
+   9. (:=, j:main, [8])
+   10. (label_1, --, --)
+   11. (:=, x:main, j:main)
+   12. (pout, x:main, --)
+   13. (FIN_PROGRAMA, --, --)
    Sin errores. }}
 prog
 ulongint a, b, k, j, x;
 begin
+    a := 2$ul;
+    b := 3$ul;
     if (a >= 1$ul)
     begin
         k := a + b;
@@ -21,4 +28,5 @@ begin
     end
     end_if;
     x := j;
+    pout(x);
 end

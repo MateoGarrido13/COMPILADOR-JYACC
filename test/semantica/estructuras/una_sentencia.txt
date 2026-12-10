@@ -1,4 +1,4 @@
-{{ r13: cuerpo = una sola sentencia ejecutable }}
+{{ r13: cuerpo = una sola sentencia ejecutable. Al finalizar, x vale 3. }}
 prog
 ulongint x;
 begin
@@ -6,4 +6,5 @@ begin
     repeat
         x := x + 1$ul;
     while (x < 3$ul);
+    pout(x);
 end

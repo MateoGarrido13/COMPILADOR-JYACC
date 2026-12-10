@@ -1,0 +1,14 @@
+{{ Tema 28: acceso a atributo inexistente. Se declara una clase con atributos definidos y se intenta acceder a un atributo que no pertenece a la clase (objeto.atributo_inexistente). Se espera que el analizador semantico reporte error de atributo no declarado para esa clase. }}
+prog
+class punto
+begin
+    ulongint x;
+    ulongint y;
+end;
+punto p1;
+begin
+    p1.x := 10$ul;
+    p1.y := 20$ul;
+    p1.z := 30$ul;
+    pout({ok});
+end

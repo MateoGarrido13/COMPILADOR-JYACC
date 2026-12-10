@@ -1,0 +1,12 @@
+{{ Tema 33: conversion todf en casos no validos. Se declara ulongint x y doublef z. Se hace z := todf(x) (valido), luego z := todf(z) (no tiene sentido: origen ya es doublef), todf(todf(x)) (doble conversion invalida: el resultado de todf ya es doublef) y z := todf(x + 1.5) (conversion de operacion aritmetica entre entero y doublef, la operacion ya es doublef por el operando doublef). Se espera que el analizador semantico reporte error en las conversionnes que no tienen sentido o son invalidas. }}
+prog
+ulongint x;
+doublef z;
+begin
+    x := 5$ul;
+    z := todf(x);
+    z := todf(z);
+    z := todf(todf(x));
+    z := todf(x + 1.5);
+    pout(z);
+end

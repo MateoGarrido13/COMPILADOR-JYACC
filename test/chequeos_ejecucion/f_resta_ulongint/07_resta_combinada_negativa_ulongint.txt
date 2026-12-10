@@ -1,0 +1,10 @@
+{{ Chequeo runtime 5.f: resta combinada de ulongint con resultado negativo intermedio. r := a - b - c donde el resultado parcial se vuelve negativo. Se espera que se detecte el error en tiempo de ejecución y no se continue con la ejecución. }}
+prog
+ulongint a, b, c, r;
+begin
+    a := 10$ul;
+    b := 5$ul;
+    c := 10$ul;
+    r := a - b - c;
+    pout({error});
+end

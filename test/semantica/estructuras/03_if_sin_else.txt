@@ -2,20 +2,28 @@
    Al cerrar el then se emite label_1 y el BF queda apuntando a esa
    etiqueta. La asignacion que sigue al if va despues de la etiqueta.
    Esperado:
-   1. (:=, x, 1$ul)
-   2. (>, a, 0$ul)
-   3. (BF, [2], label_1)
-   4. (+, k, 1$ul)
-   5. (:=, k, [4])
-   6. (label_1, --, --)
-   7. (:=, x, k)
+   1. (PROGRAMA, --, --)
+   2. (:=, x:main, 1$ul)
+   3. (:=, a:main, 1$ul)
+   4. (:=, k:main, 1$ul)
+   5. (>, a:main, 0$ul)
+   6. (BF, [5], label_1)
+   7. (+, k:main, 1$ul)
+   8. (:=, k:main, [7])
+   9. (label_1, --, --)
+   10. (:=, x:main, k:main)
+   11. (pout, x:main, --)
+   12. (FIN_PROGRAMA, --, --)
    Sin errores. }}
 prog
 ulongint x, a, k;
 begin
     x := 1$ul;
+    a := 1$ul;
+    k := 1$ul;
     if (a > 0$ul)
         k := k + 1$ul;
     end_if;
     x := k;
+    pout(x);
 end

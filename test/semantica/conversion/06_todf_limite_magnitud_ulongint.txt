@@ -1,0 +1,9 @@
+{{ Tema 33: conversion todf en el limite de magnitud de ulongint. Se intenta convertir con todf el valor maximo de ulongint (4294967295$ul), que en positivo se permite porque cabe en doublef. Se espera que el analizador acepte la conversion y que el resultado se imprima correctamente como doublef. No se admiten valores negativos porque ulongint es sin signo. }}
+prog
+ulongint x;
+doublef z;
+begin
+    x := 4294967295$ul;
+    z := todf(x);
+    pout(z);
+end

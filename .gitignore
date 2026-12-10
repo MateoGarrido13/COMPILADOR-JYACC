@@ -1,3 +1,14 @@
 *.class
 .obsidian/
 CORRECCIONES/
+ASSETS/
+NOTAS_EVAL/
+*.exe
+*.asm
+*.obj
+*.kate-swp
+
+# Entregable y ejemplos generados: sí se versionan
+!compilador.exe
+!jre/**/*.exe
+!ejemplos/*.asm

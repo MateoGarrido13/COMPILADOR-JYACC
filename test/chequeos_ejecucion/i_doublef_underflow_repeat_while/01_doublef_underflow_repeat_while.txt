@@ -1,0 +1,23 @@
+{{ Chequeo runtime: repeat/while con doublef underflow y pout por iteracion.
+   doublef a comienza en 100.0. En cada iteracion se le resta 1.7976931348623157d+308
+   (maximo doublef) para forzar underflow inmediato,
+   excediendo el limite inferior de doublef antes de que termine el ciclo.
+   La condicion usa n (ulongint) que se incrementa como un for, con minimo
+   50 iteraciones (n <= 50). Se imprime a con pout(a) despues de cada resta.
+   El cuerpo del repeat va en begin/end porque hay mas de una sentencia.
+   Se espera que el runtime detecte underflow de doublef y reporte el error
+   correspondiente, sin continuar las iteraciones restantes. }}
+prog
+doublef a;
+ulongint n;
+begin
+    a := 100.0;
+    n := 1$ul;
+    repeat
+    begin
+        a := a - 1.7976931348623157d+308;
+        pout(a);
+        n := n + 1$ul;
+    end
+    while (n <= 50$ul);
+end

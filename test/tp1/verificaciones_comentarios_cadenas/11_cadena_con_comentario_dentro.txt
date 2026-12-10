@@ -1,0 +1,8 @@
+{{ TP1: cadena de una linea que contiene literalmente los delimitadores de comentario de doble llave dentro de llaves simples. Se espera que el lexico reconozca todo lo dentro de las llaves de cadena como parte de la cadena, sin interpretar esos delimitadores internos como comentario, y que pout los imprima tal cual. }}
+prog
+ulongint x;
+begin
+    x := 0$ul;
+    pout({hola {{ mundo }} texto});
+    pout({ok});
+end

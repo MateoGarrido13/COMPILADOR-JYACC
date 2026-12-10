@@ -123,7 +123,6 @@ sentencia_declarativa
     | declaracion_funcion
     | declaracion_clase
     | declaracion_typedef
-    | asignacion ';'
     | sentencia_if
     | sentencia_repeat_while
     | sentencia_pout
@@ -504,8 +503,8 @@ asignacion_en_expresion
     : ID '=' '(' expresion ')'
         { $$ = new ParserVal(acciones.ejecutar(Reglas.ASIGNACION_EN_EXPRESION, $1.obj, $4.obj)); }
     | ID ASIG '(' expresion ')'
-        { acciones.ejecutar(Reglas.ERR_ASIG_DONDE_IGUAL);
-          $$ = new ParserVal(acciones.ejecutar(Reglas.ASIGNACION_EN_EXPRESION, $1.obj, $4.obj)); }
+        { $$ = new ParserVal(acciones.ejecutar(
+                Reglas.ERR_ASIG_DONDE_IGUAL)); }
     ;
 
 conversion

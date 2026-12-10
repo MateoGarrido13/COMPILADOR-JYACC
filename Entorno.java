@@ -1,17 +1,24 @@
+import java.math.BigInteger;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class Entorno {
 
     public static class Parametro {
         public final String nombre;
         public final String tipo;
+        public final EntradaTabla entrada;
 
-        public Parametro(String nombre, String tipo) {
+        public Parametro(String nombre, String tipo, EntradaTabla entrada) {
             this.nombre = nombre;
             this.tipo = tipo;
+            this.entrada = entrada;
         }
     }
 
@@ -20,24 +27,51 @@ public class Entorno {
         public final String tipoRetorno;
         public final List<Parametro> parametros = new ArrayList<>();
         public final int linea;
+        public final EntradaTabla entrada;
+        public final boolean esMetodo;
+        public final String ambitoDeclaracion;
+        public final String ambitoPropio;
 
-        public FuncionDeclarada(String nombre, String tipoRetorno, int linea) {
+        public FuncionDeclarada(String nombre, String tipoRetorno, int linea,
+                EntradaTabla entrada, boolean esMetodo, String ambitoDeclaracion) {
             this.nombre = nombre;
             this.tipoRetorno = tipoRetorno;
             this.linea = linea;
+            this.entrada = entrada;
+            this.esMetodo = esMetodo;
+            this.ambitoDeclaracion = ambitoDeclaracion;
+            this.ambitoPropio = ambitoDeclaracion + ":" + nombre;
+        }
+
+        public String clave() {
+            return nombre + ":" + ambitoDeclaracion;
         }
     }
 
     public static class ClaseDeclarada {
         public final String nombre;
         public final int linea;
+        public final EntradaTabla entrada;
+        public final String ambitoDeclaracion;
+        public final String ambitoPropio;
         public final Map<String, String> atributos = new LinkedHashMap<>();
         public final Map<String, FuncionDeclarada> metodos = new LinkedHashMap<>();
+
         public final List<String> heredaDe = new ArrayList<>();
 
-        public ClaseDeclarada(String nombre, int linea) {
+        public boolean valida = true;
+
+        public ClaseDeclarada(String nombre, int linea, EntradaTabla entrada,
+                String ambitoDeclaracion) {
             this.nombre = nombre;
             this.linea = linea;
+            this.entrada = entrada;
+            this.ambitoDeclaracion = ambitoDeclaracion;
+            this.ambitoPropio = ambitoDeclaracion + ":" + nombre;
+        }
+
+        public String clave() {
+            return nombre + ":" + ambitoDeclaracion;
         }
     }
 
@@ -46,11 +80,20 @@ public class Entorno {
         public final String tipoBase;
         public final List<String> valores = new ArrayList<>();
         public final int linea;
+        public final EntradaTabla entrada;
+        public final String ambito;
 
-        public TipoEnumerado(String nombre, String tipoBase, int linea) {
+        public TipoEnumerado(String nombre, String tipoBase, int linea,
+                EntradaTabla entrada, String ambito) {
             this.nombre = nombre;
             this.tipoBase = tipoBase;
             this.linea = linea;
+            this.entrada = entrada;
+            this.ambito = ambito;
+        }
+
+        public String clave() {
+            return nombre + ":" + ambito;
         }
     }
 
@@ -61,45 +104,64 @@ public class Entorno {
     private final Map<String, ClaseDeclarada> clases = new LinkedHashMap<>();
     private final Map<String, TipoEnumerado> enumerados = new LinkedHashMap<>();
 
-    private ClaseDeclarada claseActual = null;
-    private FuncionDeclarada funcionActual = null;
+    private final Deque<FuncionDeclarada> pilaFunciones = new ArrayDeque<>();
+    private final Deque<ClaseDeclarada> pilaClases = new ArrayDeque<>();
 
     public Entorno(TablaSimbolos tablaSimbolos) {
         this.tablaSimbolos = tablaSimbolos;
     }
 
     public FuncionDeclarada getFuncionActual() {
-        return funcionActual;
+        return pilaFunciones.peek();
     }
 
-    public FuncionDeclarada getFuncion(String nombre) {
-        if (nombre == null) {
-            return null;
-        }
-        return funciones.get(nombre);
+    public FuncionDeclarada getFuncion(String clave) {
+    if (clave == null) {
+        return null;
+    }
+    return funciones.get(clave);
+    }
+
+    public EntradaTabla buscarIdentificador(String nombre, String ambito) {
+        return tablaSimbolos.buscarIdentificador(nombre, ambito);
+    }
+
+    public EntradaTabla resolver(String nombre, String ambito) {
+        return tablaSimbolos.resolver(nombre, ambito);
     }
 
     public ClaseDeclarada getClaseActual() {
-        return claseActual;
+        return pilaClases.peek();
     }
 
-    public void declararVariable(EntradaTabla id, String tipo, int linea) {
+    public ClaseDeclarada getClase(String clave) {
+        if (clave == null) {
+            return null;
+        }
+        return clases.get(clave);
+    }
+
+    public EntradaTabla declararVariable(EntradaTabla id, String tipo, int linea) {
         if (id == null) {
-            return;
+            return null;
         }
-        if (claseActual != null) {
-            declararAtributo(id, tipo, linea);
-            return;
+        if (pilaFunciones.isEmpty() && !pilaClases.isEmpty()) {
+            return declararAtributo(id, tipo, linea);
         }
+        String ambito = Globals.AMBITO_ACTUAL;
         String nombre = TablaSimbolos.nombreDe(id.lexema);
-        variables.put(nombre, tipo);
-        id.tipoDato = tipo;
-        ControlAmbito.declarar(nombre);
-        fijarAmbito(id);
+        EntradaTabla entrada = tablaSimbolos.declarar(id, nombre, ambito, EntradaTabla.Uso.VARIABLE);
+        if (entrada == null) {
+            return null;
+        }
+        entrada.tipoDato = tipo;
+        variables.put(nombre + ":" + ambito, tipo);
+        materializarAtributosDeObjeto(entrada, tipo, linea);
+        return entrada;
     }
 
-    public String tipoDeVariable(String nombre) {
-        return variables.get(nombre);
+    public String tipoDeVariable(String clave) {
+        return variables.get(clave);
     }
 
     public EntradaTabla tiparConstante(EntradaTabla constante) {
@@ -123,41 +185,56 @@ public class Entorno {
 
     public FuncionDeclarada abrirFuncion(EntradaTabla id, String tipoRetorno, int linea) {
         String nombre = id == null ? null : TablaSimbolos.nombreDe(id.lexema);
-        FuncionDeclarada funcion = new FuncionDeclarada(nombre, tipoRetorno, linea);
-        funcionActual = funcion;
+        String ambitoDeclaracion = ControlAmbito.ambitoDeclaracionDe(nombre, Globals.AMBITO_ACTUAL);
+        boolean esMetodo = !pilaClases.isEmpty()
+                && pilaClases.peek().ambitoPropio.equals(ambitoDeclaracion);
+
+        EntradaTabla entrada = id;
         if (id != null) {
-            id.tipoDato = tipoRetorno;
-            fijarAmbito(id);
+            EntradaTabla.Uso uso = esMetodo ? EntradaTabla.Uso.METODO : EntradaTabla.Uso.FUNCION;
+            entrada = tablaSimbolos.declarar(id, nombre, ambitoDeclaracion, uso);
+            if (entrada != null) {
+                entrada.tipoDato = tipoRetorno;
+            }
         }
+
+        FuncionDeclarada funcion = new FuncionDeclarada(nombre, tipoRetorno, linea,
+                entrada, esMetodo, ambitoDeclaracion);
+        pilaFunciones.push(funcion);
         return funcion;
     }
 
     public void agregarParametroFormal(EntradaTabla id, String tipo) {
-        if (funcionActual == null) {
+        FuncionDeclarada funcion = pilaFunciones.peek();
+        if (funcion == null) {
             return;
         }
+        String ambito = Globals.AMBITO_ACTUAL;
         String nombre = id == null ? null : TablaSimbolos.nombreDe(id.lexema);
-        funcionActual.parametros.add(new Parametro(nombre, tipo));
+        EntradaTabla entrada = id;
         if (id != null) {
-            id.tipoDato = tipo;
-            ControlAmbito.declarar(nombre);
-            fijarAmbito(id);
-            ControlAmbito.anotarParametro(id);
+            entrada = tablaSimbolos.declarar(id, nombre, ambito, EntradaTabla.Uso.PARAMETRO);
+            if (entrada != null) {
+                entrada.tipoDato = tipo;
+                materializarAtributosDeObjeto(entrada, tipo, entrada.numeroLinea);
+            }
         }
+        funcion.parametros.add(new Parametro(nombre, tipo, entrada));
     }
 
     public void cerrarFuncion() {
-        if (funcionActual == null) {
+        FuncionDeclarada funcion = pilaFunciones.poll();
+        if (funcion == null || funcion.nombre == null) {
             return;
         }
-        if (claseActual != null) {
-            if (funcionActual.nombre != null) {
-                claseActual.metodos.put(funcionActual.nombre, funcionActual);
+        if (funcion.esMetodo) {
+            ClaseDeclarada clase = pilaClases.peek();
+            if (clase != null) {
+                clase.metodos.put(funcion.nombre, funcion);
             }
-        } else if (funcionActual.nombre != null) {
-            funciones.put(funcionActual.nombre, funcionActual);
+        } else {
+            funciones.put(funcion.clave(), funcion);
         }
-        funcionActual = null;
     }
 
     public ClaseDeclarada abrirClase(EntradaTabla id, int linea) {
@@ -165,104 +242,538 @@ public class Entorno {
             return null;
         }
         String nombre = TablaSimbolos.nombreDe(id.lexema);
-        fijarAmbito(id);
-        ClaseDeclarada clase = new ClaseDeclarada(nombre, linea);
-        clases.put(nombre, clase);
-        claseActual = clase;
+        String ambitoDeclaracion = ControlAmbito.ambitoDeclaracionDe(nombre, Globals.AMBITO_ACTUAL);
+        EntradaTabla entrada = tablaSimbolos.declarar(id, nombre, ambitoDeclaracion,
+                EntradaTabla.Uso.CLASE);
+        if (entrada != null) {
+            entrada.tipoDato = nombre;
+        }
+        ClaseDeclarada clase = new ClaseDeclarada(nombre, linea, entrada, ambitoDeclaracion);
+        clases.put(clase.clave(), clase);
+        pilaClases.push(clase);
         return clase;
     }
 
     public void cerrarClase() {
-        claseActual = null;
+        ClaseDeclarada clase = pilaClases.poll();
+        if (clase != null && !clase.valida) {
+            descartarClase(clase);
+        }
     }
 
-    public void declararAtributo(EntradaTabla id, String tipo, int linea) {
-        if (id == null || claseActual == null) {
+    private void descartarClase(ClaseDeclarada clase) {
+        if (clase == null) {
             return;
         }
-        claseActual.atributos.put(id.lexema, tipo);
-        id.tipoDato = tipo;
+        List<String> clasesAnidadas = new ArrayList<>();
+        for (ClaseDeclarada otra : clases.values()) {
+            if (esAmbitoDentroDe(otra.ambitoDeclaracion, clase.ambitoPropio)) {
+                clasesAnidadas.add(otra.clave());
+            }
+        }
+        for (String clave : clasesAnidadas) {
+            clases.remove(clave);
+        }
+        clases.remove(clase.clave());
+
+        tablaSimbolos.eliminarAmbito(clase.ambitoPropio);
+        if (clase.entrada != null) {
+            tablaSimbolos.eliminar(clase.entrada);
+        }
+        descartarClavesDeAmbito(clase.ambitoPropio, variables);
+        descartarClavesDeAmbito(clase.ambitoPropio, funciones);
     }
 
-    public void registrarHerencia(List<Object> clasesPadre) {
-        if (claseActual == null || clasesPadre == null) {
-            return;
-        }
-        for (Object elemento : clasesPadre) {
-            EntradaTabla padre = ContextoRegla.comoEntrada(elemento);
-            if (padre == null) {
-                continue;
-            }
-            if (!claseActual.heredaDe.contains(padre.lexema)) {
-                claseActual.heredaDe.add(padre.lexema);
+    private void descartarClavesDeAmbito(String ambito, Map<String, ?> mapa) {
+        List<String> claves = new ArrayList<>();
+        for (String clave : mapa.keySet()) {
+            if (esAmbitoDentroDe(TablaSimbolos.ambitoDe(clave), ambito)) {
+                claves.add(clave);
             }
         }
+        for (String clave : claves) {
+            mapa.remove(clave);
+        }
+    }
+
+    private boolean esAmbitoDentroDe(String ambito, String contenedor) {
+        return ambito != null && contenedor != null
+                && (ambito.equals(contenedor) || ambito.startsWith(contenedor + ":"));
+    }
+
+    public EntradaTabla declararAtributo(EntradaTabla id, String tipo, int linea) {
+        ClaseDeclarada clase = pilaClases.peek();
+        if (id == null || clase == null) {
+            return null;
+        }
+        String nombre = TablaSimbolos.nombreDe(id.lexema);
+        EntradaTabla entrada = tablaSimbolos.declarar(id, nombre, clase.ambitoPropio,
+                EntradaTabla.Uso.ATRIBUTO);
+        if (entrada == null) {
+            return null;
+        }
+        entrada.tipoDato = tipo;
+        clase.atributos.put(nombre, tipo);
+        materializarAtributosDeObjeto(entrada, tipo, linea);
+        return entrada;
+    }
+
+    public boolean agregarBase(ClaseDeclarada clase, ClaseDeclarada base) {
+        if (clase == null || base == null) {
+            return false;
+        }
+        String clave = base.clave();
+        if (clase.heredaDe.contains(clave)) {
+            return false;
+        }
+        clase.heredaDe.add(clave);
+        return true;
+    }
+
+    public void invalidarClase(ClaseDeclarada clase) {
+        if (clase != null) {
+            clase.valida = false;
+        }
+    }
+
+    public boolean alcanzaClase(ClaseDeclarada desde, ClaseDeclarada buscada) {
+        if (desde == null || buscada == null) {
+            return false;
+        }
+        return alcanza(desde, buscada.clave(), new HashSet<String>());
+    }
+
+    private boolean alcanza(ClaseDeclarada desde, String clave, Set<String> visitadas) {
+        if (desde == null || !visitadas.add(desde.clave())) {
+            return false;
+        }
+        if (desde.clave().equals(clave)) {
+            return true;
+        }
+        for (String base : desde.heredaDe) {
+            if (alcanza(clasePorNombre(base), clave, visitadas)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean esPrefijoValido(ClaseDeclarada objeto, ClaseDeclarada prefijo) {
+        if (objeto == null || prefijo == null) {
+            return false;
+        }
+        if (objeto.clave().equals(prefijo.clave())) {
+            return true;
+        }
+        Set<String> visitadas = new HashSet<>();
+        for (String base : objeto.heredaDe) {
+            if (alcanza(clasePorNombre(base), prefijo.clave(), visitadas)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void declararObjetos(List<Object> identificadores, String nombreClase, int linea) {
         if (identificadores == null) {
             return;
         }
+        EntradaTabla declaracion = resolverTipo(nombreClase);
+        if (declaracion == null
+                || (declaracion.uso != EntradaTabla.Uso.CLASE
+                && declaracion.uso != EntradaTabla.Uso.TIPO_ENUMERADO)) {
+            return;
+        }
         for (Object elemento : identificadores) {
-            declararVariable(ContextoRegla.comoEntrada(elemento), nombreClase, linea);
+            declararVariable(ContextoRegla.comoEntrada(elemento), declaracion.lexema, linea);
         }
     }
 
-    public void registrarTipoEnumerado(EntradaTabla id, List<Object> valores, int linea) {
-        if (id == null) {
+    private void materializarAtributosDeObjeto(EntradaTabla objeto, String tipo, int linea) {
+        if (objeto == null) {
             return;
         }
-        String nombre = TablaSimbolos.nombreDe(id.lexema);
-        fijarAmbito(id);
-        if (valores == null || valores.isEmpty()) {
-            enumerados.put(nombre, new TipoEnumerado(nombre, null, linea));
-            id.tipoDato = "tipo enumerado";
+        ClaseDeclarada clase = claseDe(tipo);
+        if (clase == null) {
             return;
         }
-
-        String tipoBase = null;
-        TipoEnumerado enumerado = new TipoEnumerado(nombre, null, linea);
-        for (Object elemento : valores) {
-            EntradaTabla valor = ContextoRegla.comoEntrada(elemento);
-            if (valor == null) {
-                continue;
-            }
-            tiparConstante(valor);
-            if (tipoBase == null) {
-                tipoBase = Tipos.tipoDeConstante(valor.lexema);
-            }
-            enumerado.valores.add(valor.lexema);
+        String nombreObjeto = TablaSimbolos.nombreDe(objeto.lexema);
+        String ambito = TablaSimbolos.ambitoDe(objeto.lexema);
+        if (nombreObjeto == null || nombreObjeto.isEmpty() || ambito.isEmpty()) {
+            return;
         }
-
-        TipoEnumerado definitivo = new TipoEnumerado(nombre, tipoBase, linea);
-        definitivo.valores.addAll(enumerado.valores);
-        enumerados.put(nombre, definitivo);
-        id.tipoDato = "tipo enumerado";
+        List<ClaseDeclarada> declarantes = new ArrayList<>();
+        recolectarDeclarantes(clase, declarantes, new HashSet<String>());
+        for (ClaseDeclarada declarante : declarantes) {
+            String prefijo = declarante.clave().equals(clase.clave())
+                    ? nombreObjeto
+                    : nombreObjeto + "." + declarante.nombre;
+            for (Map.Entry<String, String> atributo : declarante.atributos.entrySet()) {
+                tablaSimbolos.declararAtributoDeObjeto(
+                        prefijo + "." + atributo.getKey(), ambito,
+                        atributo.getValue(), linea);
+            }
+        }
     }
 
-    private void fijarAmbito(EntradaTabla id) {
-        if (id == null) {
+    private void recolectarDeclarantes(ClaseDeclarada clase, List<ClaseDeclarada> destino,
+            Set<String> visitadas) {
+        if (clase == null || !visitadas.add(clase.clave())) {
             return;
         }
-        String nombre = TablaSimbolos.nombreDe(id.lexema);
-        id.ambito = Globals.AMBITO_ACTUAL;
-        String clave = nombre + ":" + id.ambito;
-        if (!clave.equals(id.lexema)) {
-            tablaSimbolos.renombrar(id, clave);
+        for (String base : clase.heredaDe) {
+            recolectarDeclarantes(clasePorNombre(base), destino, visitadas);
         }
+        destino.add(clase);
+    }
+
+    public void descartarPlaceholder(EntradaTabla entrada) {
+        if (entrada == null || entrada.declarado) {
+            return;
+        }
+        tablaSimbolos.eliminar(entrada);
+    }
+
+    public boolean nombreTipoDisponible(EntradaTabla id) {
+        if (id == null) {
+            return false;
+        }
+        String nombre = TablaSimbolos.nombreDe(id.lexema);
+        EntradaTabla existente = tablaSimbolos.buscarIdentificador(nombre, Globals.AMBITO_ACTUAL);
+        return existente == null || !existente.declarado;
+    }
+
+    public boolean registrarTipoEnumerado(EntradaTabla id, List<Object> valores,
+            String tipoBase, int linea) {
+        if (id == null || !nombreTipoDisponible(id)) {
+            return false;
+        }
+        String ambito = Globals.AMBITO_ACTUAL;
+        String nombre = TablaSimbolos.nombreDe(id.lexema);
+        EntradaTabla entrada = tablaSimbolos.declarar(id, nombre, ambito,
+                EntradaTabla.Uso.TIPO_ENUMERADO);
+        if (entrada == null) {
+            return false;
+        }
+        entrada.tipoDato = tipoBase;
+        List<String> valoresEnumerado = new ArrayList<>();
+        if (valores != null) {
+            for (Object elemento : valores) {
+                EntradaTabla valor = ContextoRegla.comoEntrada(elemento);
+                if (valor != null) {
+                    tiparConstante(valor);
+                    valoresEnumerado.add(valor.lexema);
+                }
+            }
+        }
+
+        TipoEnumerado definitivo = new TipoEnumerado(nombre, tipoBase, linea, entrada, ambito);
+        definitivo.valores.addAll(valoresEnumerado);
+        enumerados.put(definitivo.clave(), definitivo);
+        return true;
     }
 
     public boolean esTipoConocido(String nombre) {
         if (nombre == null) {
             return false;
         }
-        return Tipos.esTipoBasico(nombre)
-                || clases.containsKey(nombre)
-                || enumerados.containsKey(nombre);
+        if (Tipos.esTipoBasico(nombre)) {
+            return true;
+        }
+        EntradaTabla entrada = resolverTipo(nombre);
+        return entrada != null
+                && (entrada.uso == EntradaTabla.Uso.CLASE
+                || entrada.uso == EntradaTabla.Uso.TIPO_ENUMERADO);
+    }
+
+    public EntradaTabla resolverTipoDeclarado(String nombre) {
+        if (nombre == null || nombre.isEmpty()) {
+            return null;
+        }
+        String base = TablaSimbolos.nombreDe(nombre);
+        EntradaTabla entrada = resolver(base, Globals.AMBITO_ACTUAL);
+        if (entrada == null
+                || (entrada.uso != EntradaTabla.Uso.CLASE
+                && entrada.uso != EntradaTabla.Uso.TIPO_ENUMERADO)) {
+            return null;
+        }
+        return entrada;
+    }
+
+    public TipoEnumerado getTipoEnumerado(String tipo) {
+        EntradaTabla entrada = resolverTipo(tipo);
+        if (entrada == null || entrada.uso != EntradaTabla.Uso.TIPO_ENUMERADO) {
+            return null;
+        }
+        return enumerados.get(entrada.lexema);
+    }
+
+    public boolean contieneValorEnumerado(String tipo, EntradaTabla constante) {
+        TipoEnumerado enumerado = getTipoEnumerado(tipo);
+        if (enumerado == null || enumerado.tipoBase == null || constante == null
+                || !enumerado.tipoBase.equals(Tipos.tipoDeConstante(constante.lexema))) {
+            return false;
+        }
+        for (String valor : enumerado.valores) {
+            if (Tipos.ULONGINT.equals(enumerado.tipoBase)) {
+                BigInteger valorEnumerado = Tipos.valorEntero(valor);
+                BigInteger valorConstante = Tipos.valorEntero(constante.lexema);
+                if (valorEnumerado != null && valorEnumerado.equals(valorConstante)) {
+                    return true;
+                }
+            } else if (Tipos.DOUBLEF.equals(enumerado.tipoBase)) {
+                Double valorEnumerado = Tipos.valorDoublef(valor);
+                Double valorConstante = Tipos.valorDoublef(constante.lexema);
+                if (valorEnumerado != null && valorConstante != null
+                        && valorEnumerado.doubleValue() == valorConstante.doubleValue()) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public boolean esClase(String nombre) {
-        return clases.containsKey(nombre);
+        EntradaTabla entrada = resolverTipo(nombre);
+        return entrada != null && entrada.uso == EntradaTabla.Uso.CLASE;
+    }
+
+    public ClaseDeclarada claseDe(String tipo) {
+        if (tipo == null || tipo.isEmpty()) {
+            return null;
+        }
+        EntradaTabla entrada = resolverTipo(tipo);
+        if (entrada == null || entrada.uso != EntradaTabla.Uso.CLASE) {
+            return null;
+        }
+        return getClase(entrada.lexema);
+    }
+
+    public boolean clasesCompatibles(ClaseDeclarada a, ClaseDeclarada b) {
+        if (a == null || b == null) {
+            return false;
+        }
+        if (a.clave().equals(b.clave())) {
+            return true;
+        }
+        return tiposDeAtributos(a).equals(tiposDeAtributos(b));
+    }
+
+    private List<String> tiposDeAtributos(ClaseDeclarada clase) {
+        return new ArrayList<>(atributosEfectivos(clase).values());
+    }
+
+    private Map<String, String> atributosEfectivos(ClaseDeclarada clase) {
+        Map<String, String> atributos = new LinkedHashMap<>();
+        recolectarAtributos(clase, atributos, new HashSet<String>());
+        return atributos;
+    }
+
+    private void recolectarAtributos(ClaseDeclarada clase, Map<String, String> destino,
+            Set<String> visitadas) {
+        if (clase == null || !visitadas.add(clase.clave())) {
+            return;
+        }
+        for (String base : clase.heredaDe) {
+            recolectarAtributos(clasePorNombre(base), destino, visitadas);
+        }
+        for (Map.Entry<String, String> atributo : clase.atributos.entrySet()) {
+            destino.put(atributo.getKey(), tipoDeMiembro(atributo.getValue()));
+        }
+    }
+
+    private String tipoDeMiembro(String tipo) {
+        if (tipo == null || tipo.isEmpty()) {
+            return Tipos.INDEFINIDO;
+        }
+        EntradaTabla entrada = resolverTipo(tipo);
+        if (entrada != null
+                && (entrada.uso == EntradaTabla.Uso.CLASE
+                || entrada.uso == EntradaTabla.Uso.TIPO_ENUMERADO)) {
+            return entrada.lexema;
+        }
+        return Tipos.tipoEfectivo(tipo);
+    }
+
+    public String tipoEfectivo(String tipo) {
+        if (tipo == null) {
+            return Tipos.INDEFINIDO;
+        }
+        EntradaTabla entrada = resolverTipo(tipo);
+        if (entrada != null) {
+            if (entrada.uso == EntradaTabla.Uso.TIPO_ENUMERADO) {
+                TipoEnumerado enumerado = enumerados.get(entrada.lexema);
+                if (enumerado != null && enumerado.tipoBase != null) {
+                    return enumerado.tipoBase;
+                }
+            }
+            if (entrada.uso == EntradaTabla.Uso.CLASE) {
+                return entrada.lexema;
+            }
+        }
+        return Tipos.tipoEfectivo(tipo);
+    }
+
+    public EntradaTabla atributoPropio(ClaseDeclarada clase, String nombreAtributo) {
+        if (clase == null || nombreAtributo == null || nombreAtributo.isEmpty()) {
+            return null;
+        }
+        String nombre = TablaSimbolos.nombreDe(nombreAtributo);
+        if (!clase.atributos.containsKey(nombre)) {
+            return null;
+        }
+        EntradaTabla entrada = tablaSimbolos.buscarIdentificador(nombre, clase.ambitoPropio);
+        if (entrada != null && entrada.declarado && entrada.uso == EntradaTabla.Uso.ATRIBUTO) {
+            return entrada;
+        }
+        return null;
+    }
+
+    public EntradaTabla atributoHeredado(ClaseDeclarada clase, String nombreAtributo) {
+        if (clase == null || nombreAtributo == null || nombreAtributo.isEmpty()) {
+            return null;
+        }
+        String nombre = TablaSimbolos.nombreDe(nombreAtributo);
+        Set<String> visitadas = new HashSet<>();
+        for (String base : clase.heredaDe) {
+            EntradaTabla hallado = buscarAtributo(clasePorNombre(base), nombre, visitadas);
+            if (hallado != null) {
+                return hallado;
+            }
+        }
+        return null;
+    }
+
+    public FuncionDeclarada metodoPropio(ClaseDeclarada clase, String nombreMetodo) {
+        if (clase == null || nombreMetodo == null || nombreMetodo.isEmpty()) {
+            return null;
+        }
+        return clase.metodos.get(TablaSimbolos.nombreDe(nombreMetodo));
+    }
+
+    public FuncionDeclarada metodoHeredado(ClaseDeclarada clase, String nombreMetodo) {
+        if (clase == null || nombreMetodo == null || nombreMetodo.isEmpty()) {
+            return null;
+        }
+        String nombre = TablaSimbolos.nombreDe(nombreMetodo);
+        Set<String> visitadas = new HashSet<>();
+        for (String base : clase.heredaDe) {
+            FuncionDeclarada hallado = buscarMetodo(clasePorNombre(base), nombre, visitadas);
+            if (hallado != null) {
+                return hallado;
+            }
+        }
+        return null;
+    }
+
+    public EntradaTabla resolverAtributo(EntradaTabla objeto, String nombreClase, String nombreAtributo) {
+        if (nombreAtributo == null) {
+            return null;
+        }
+        ClaseDeclarada clase = nombreClase == null || nombreClase.isEmpty()
+                ? claseDeObjeto(objeto)
+                : clasePorNombre(nombreClase);
+        if (clase == null) {
+            return null;
+        }
+        return atributoPropio(clase, nombreAtributo);
+    }
+
+    public FuncionDeclarada buscarMetodo(EntradaTabla objeto, String nombreClase, String nombreMetodo) {
+        if (nombreMetodo == null) {
+            return null;
+        }
+        ClaseDeclarada clase = nombreClase == null || nombreClase.isEmpty()
+                ? claseDeObjeto(objeto)
+                : clasePorNombre(nombreClase);
+        if (clase == null) {
+            return null;
+        }
+        return metodoPropio(clase, nombreMetodo);
+    }
+
+    private FuncionDeclarada buscarMetodo(ClaseDeclarada clase, String nombre, Set<String> visitadas) {
+        if (clase == null || !visitadas.add(clase.clave())) {
+            return null;
+        }
+        FuncionDeclarada propia = clase.metodos.get(nombre);
+        if (propia != null) {
+            return propia;
+        }
+        for (String base : clase.heredaDe) {
+            FuncionDeclarada heredada = buscarMetodo(clasePorNombre(base), nombre, visitadas);
+            if (heredada != null) {
+                return heredada;
+            }
+        }
+        return null;
+    }
+
+    private ClaseDeclarada claseDeObjeto(EntradaTabla objeto) {
+        if (objeto == null) {
+            return null;
+        }
+        ClaseDeclarada clase = getClase(objeto.lexema);
+        if (clase != null) {
+            return clase;
+        }
+        clase = getClase(objeto.tipoDato);
+        if (clase != null) {
+            return clase;
+        }
+        return clasePorNombre(objeto.tipoDato);
+    }
+
+    private ClaseDeclarada clasePorNombre(String nombre) {
+        if (nombre == null) {
+            return null;
+        }
+        EntradaTabla entrada = resolverTipo(nombre);
+        if (entrada != null && entrada.uso == EntradaTabla.Uso.CLASE) {
+            ClaseDeclarada clase = getClase(entrada.lexema);
+            if (clase != null) {
+                return clase;
+            }
+        }
+        String buscado = TablaSimbolos.nombreDe(nombre);
+        for (ClaseDeclarada clase : clases.values()) {
+            if (clase.nombre.equals(buscado)) {
+                return clase;
+            }
+        }
+        return null;
+    }
+
+    private EntradaTabla buscarAtributo(ClaseDeclarada clase, String nombre, Set<String> visitadas) {
+        if (clase == null || !visitadas.add(clase.clave())) {
+            return null;
+        }
+        EntradaTabla entrada = tablaSimbolos.buscarIdentificador(nombre, clase.ambitoPropio);
+        if (entrada != null && entrada.declarado && entrada.uso == EntradaTabla.Uso.ATRIBUTO) {
+            return entrada;
+        }
+        for (String base : clase.heredaDe) {
+            EntradaTabla heredada = buscarAtributo(clasePorNombre(base), nombre, visitadas);
+            if (heredada != null) {
+                return heredada;
+            }
+        }
+        return null;
+    }
+
+    private EntradaTabla resolverTipo(String nombre) {
+        if (nombre == null) {
+            return null;
+        }
+        String base = TablaSimbolos.nombreDe(nombre);
+        if (nombre.indexOf(':') >= 0) {
+            EntradaTabla exacta = tablaSimbolos.buscarIdentificador(
+                    base, TablaSimbolos.ambitoDe(nombre));
+            if (exacta != null && exacta.declarado) {
+                return exacta;
+            }
+        }
+        return tablaSimbolos.resolver(base, Globals.AMBITO_ACTUAL);
     }
 
     public String contenidoDeclaraciones() {
@@ -289,7 +800,7 @@ public class Entorno {
         }
         texto.append("\nTipos enumerados (").append(enumerados.size()).append("):\n");
         for (TipoEnumerado enumerado : enumerados.values()) {
-            texto.append("  ").append(enumerado.nombre).append(" [").append(enumerado.tipoBase)
+            texto.append("  ").append(enumerado.clave()).append(" [").append(enumerado.tipoBase)
                  .append("] = ").append(enumerado.valores).append("\n");
         }
         return texto.toString();

@@ -1,83 +1,224 @@
-# Compilador
-
-## Proyecto
+# Compilador - Grupo 43
 
 Compilador desarrollado para la materia Compiladores e Intérpretes, de la carrera Ingeniería en Sistemas de la Facultad de Ciencias Exactas de la UNICEN.
 
-- **Grupo:** 43
-- **Integrantes:** Ciro Gervasio, Rafael Fredes, Mateo Garrido
-- **Cursada:** 2026
-
-El programa lee un archivo fuente del lenguaje definido en los trabajos prácticos de la cursada y encadena el analizador léxico del TP1 con el analizador sintáctico del TP2, seguido del análisis semántico, la generación de código intermedio y la generación de código assembler. La salida por consola comienza con el código fuente con las líneas numeradas (`N: <línea>`) e informa los tokens detectados, las estructuras sintácticas, los errores y el contenido de la tabla de símbolos.
+El programa lee un archivo fuente del lenguaje definido en los trabajos prácticos de la cursada 2026 y encadena el analizador léxico del TP1 con el analizador sintáctico del TP2. El léxico reconoce los tokens con una matriz de transiciones. El sintáctico es un parser LALR(1) generado con BYACC/J a partir de la gramática del grupo. La salida por consola incluye los errores de compilación, la representación intermedia (tercetos) y la tabla de símbolos. El `.asm` se escribe solo cuando la compilación no tiene errores.
 
 Los temas particulares del grupo son los enteros `ulongint`, los reales `doublef`, las cadenas de una línea, los comentarios multilínea, la sentencia `repeat`/`while`, la asignación de expresiones dentro de expresiones, el orden de evaluación de los parámetros, las enumeraciones, las clases, el acceso a atributos con punto, la herencia múltiple con prefijo y la conversión explícita `todf`.
 
-## Fases del compilador
+---
 
-El compilador se organiza en las fases clásicas de un compilador, cada una implementada en sus propias clases:
+## Cómo compilar un fuente hasta `.exe` (Windows / MASM32)
 
-### 1. Análisis léxico
+Este es el procedimiento completo de uso de la entrega. **No hace falta compilar el compilador ni instalar un JDK**: el paquete incluye `compilador.exe` en la raíz.
 
-`AnalizadorLexico` reconoce los tokens del archivo fuente utilizando un autómata de **matriz de transiciones** (`MatrizTransiciones`). Lee el archivo carácter a carácter mediante `LectorFuente`, registra los tokens en `RegistroTokens` y los guarda en la `TablaSimbolos`. Reconoce constantes `ulongint` y `doublef` (dentro y fuera de rango), identificadores, palabras reservadas, cadenas de una línea y comentarios multilínea.
+### Requisitos
 
-### 2. Análisis sintáctico
+- Windows.
+- MASM32 instalado en `C:\masm32` (`ml.exe`, `link.exe`, `masm32rt.inc`, `msvcrt.lib`, `kernel32.lib`).
+- `compilador.exe` en la carpeta de trabajo.
+- El JRE portátil incluido en `jre/`; el `.exe` lo usa automáticamente. No instalar Java.
+- Archivo fuente `.txt` codificado en UTF-8.
 
-El sintáctico es un **parser LALR(1)** generado con **BYACC/J** a partir de la gramática del grupo (`gramatica.y`), ya pregenerado en `Parser.java`. No hace falta instalar BYACC/J para ejecutar el proyecto. El parser consume los tokens del léxico, construye el árbol sintáctico implícito mediante reducciones y detecta errores sintácticos (falta de `begin`/`end`, `;`, paréntesis, nombre de programa, etc.).
+El JRE incluido es Eclipse Temurin 17 (Adoptium).
 
-### 3. Análisis semántico
+En PowerShell, anteponé `.\` al nombre del ejecutable (`.\compilador.exe`). En `cmd` no hace falta.
 
-`Verificaciones` y `AccionesSemanticas` realizan los chequeos que necesitan contexto: alcance de identificadores (`ControlAmbito`), declaración previa de variables y funciones, tipos de asignación, enumeraciones válidas, conversión explícita `todf`, orden de evaluación de parámetros y atributos/herencia de clases. Los errores se reportan a través de `Reporte` como canal único de las producciones `ERR_*`.
+### Paso 1: generar el `.asm`
 
-### 4. Generación de código intermedio
+```bat
+compilador.exe test\tp2\generales\aritmetica.txt
+```
 
-`GeneradorTercetos` recorre las reducciones del parser y emite **tercetos** (instrucciones de tres direcciones) almacenados en `ListaTercetos` (clase interna de `Terceto.java`). Gestiona saltos pendientes (`BF` para condicionales falsos y `BI` para saltos incondicionales), etiquetas `label_N` para `if`/`else` y `repeat`/`while`, y el plegado de expresiones a izquierda por nivel de precedencia.
+El compilador escribe `test\tp2\generales\aritmetica.asm`, al lado del fuente. Si el fuente tiene errores léxicos, sintácticos o semánticos, **no se genera el `.asm`**; primero hay que corregir esos errores.
 
+El compilador genera únicamente el `.asm`. El `.obj` lo genera MASM32 en el paso siguiente; ejecutar `compilador.exe` por sí solo no crea un `.obj`.
+
+### Paso 2: ensamblar el `.asm`
+
+```bat
+C:\masm32\bin\ml.exe /c /coff /nologo /Fotest\tp2\generales\aritmetica.obj test\tp2\generales\aritmetica.asm
+```
+
+Resultado: `test\tp2\generales\aritmetica.obj`. La opción `/Fo` fija la ubicación del objeto; sin ella, MASM32 lo deja en el directorio de trabajo actual.
+
+Si `ml.exe` no encuentra `masm32rt.inc`, configurar antes:
+
+```bat
+set INCLUDE=C:\masm32\include
+set LIB=C:\masm32\lib
+```
+
+### Paso 3: linkear el `.obj`
+
+```bat
+C:\masm32\bin\link.exe /nologo /SUBSYSTEM:CONSOLE /OUT:test\tp2\generales\aritmetica.exe test\tp2\generales\aritmetica.obj
+```
+
+Resultado: `test\tp2\generales\aritmetica.exe`.
+
+### Paso 4: ejecutar
+
+```bat
+test\tp2\generales\aritmetica.exe
+```
+
+### Ejemplo completo
+
+`test\tp2\generales\aritmetica.txt`:
+
+```
+prog
+ulongint a, b, c;
+begin
+    a := 10$ul;
+    b := 3$ul;
+    c := 2$ul;
+    pout(a + b * c);
+end
+```
+
+Salida esperada de `test\tp2\generales\aritmetica.exe`:
+
+```
+16
+```
+
+Secuencia resumida:
+
+```bat
+compilador.exe test\tp2\generales\aritmetica.txt
+C:\masm32\bin\ml.exe /c /coff /nologo /Fotest\tp2\generales\aritmetica.obj test\tp2\generales\aritmetica.asm
+C:\masm32\bin\link.exe /nologo /SUBSYSTEM:CONSOLE /OUT:test\tp2\generales\aritmetica.exe test\tp2\generales\aritmetica.obj
+test\tp2\generales\aritmetica.exe
+```
+
+El `.asm` se genera al lado del `.txt`; incluirlo en el paquete que se entregue. El `.obj` y el `.exe` se obtienen con los dos comandos de MASM32 de arriba; también pueden incluirse ya generados.
+
+### Scripts de pruebas y generacion de ejecutables
+
+En Windows se usan los scripts `.bat` desde PowerShell o `cmd`; no requieren Git Bash, MSYS2 ni cambiar la política de ejecución de PowerShell. Los `.sh` equivalentes quedan para Linux o Git Bash.
+
+El pipeline de un caso es siempre el mismo. Los artefactos quedan al lado del `.txt` (mismo nombre, otra extensión). Git ignora `*.asm`, `*.obj` y `*.exe` de los tests; hay que regenerarlos. `compilador.exe` en la raíz sí está versionado.
+
+```text
+fuente.txt
+    → compilador.exe          consola siempre: errores, (advertencias), tercetos, tabla de símbolos
+    → fuente.asm              solo si no hay errores de compilación
+    → ml.exe                  fuente.obj  solo si MASM acepta el .asm
+    → link.exe                fuente.exe  solo si el link cierra
+    → ejecutar el .exe        solo ejecutar_test.bat
+```
+
+El script principal es `ejecutar_test.bat`: listing completo del compilador y, si se genera el `.exe`, lo ejecuta. `test_individual.bat` y `test_todos.bat` solo llegan hasta el `.exe` (pasos 1 a 3) y ocultan esa salida. Se corren desde PowerShell o `cmd`, con MASM32 en `C:\masm32` por defecto (`MASM_DIR` para cambiarlo).
+
+#### `ejecutar_test.bat`
+
+Un solo caso, de punta a punta. Es el que conviene usar para ver el output detallado y la ejecución del programa. Acepta la ruta de un `.txt` o la de un `.exe` (usa el `.txt` del mismo nombre). Borra `.asm`, `.obj` y `.exe` previos. Muestra el listing del compilador y, si hay `.exe`, lo corre:
+
+```bat
+.\ejecutar_test.bat test\tp2\generales\aritmetica.txt
+.\ejecutar_test.bat test\tp2\generales\aritmetica.exe
+```
+
+Consola de `compilador.exe`, en este orden:
+
+```text
+=== ERRORES DE COMPILACIÓN ===
+Sin errores.
+```
+
+Si hay fallos, en lugar de `Sin errores.` aparecen líneas `Línea N: Error: …`. El bloque `=== ADVERTENCIAS ===` (`Línea N: Warning: …`) sale solo si hay avisos. Después, siempre:
+
+```text
+=== REPRESENTACIÓN INTERMEDIA (TERCETOS) ===
+=== TABLA DE SÍMBOLOS ===
+```
+
+`ejecutar_test.bat` muestra ese listing. Si llega a `.exe`:
+
+```text
+=== SALIDA DE EJECUCIÓN ===
+…salida del programa…
+=== FIN DE EJECUCIÓN (código N) ===
+```
+
+Si la compilación tiene errores, no hay `.asm` y corta con `No se genero …asm: la compilacion tiene errores.` MASM o el link: `ENSAMBLADO FALLIDO` / `ENLACE FALLIDO`. `COMPILACION FALLIDA` solo si `compilador.exe` no arranca. El código N es el del `.exe` (0 normal; 1 overflow de suma; 2 overflow float; 3 resta negativa; 4 enum inválido).
+
+```bat
+set MASM_DIR=D:\masm32
+.\ejecutar_test.bat test\tp2\generales\aritmetica.txt
+.\test_todos.bat
+.\test_individual.bat test\tp2\generales\aritmetica.txt
+```
+
+En PowerShell, para cambiar `MASM_DIR` en la sesión actual:
+
+```powershell
+$env:MASM_DIR = "D:\masm32"
+.\ejecutar_test.bat test\tp2\generales\aritmetica.txt
+```
+
+En Linux/Git Bash, los mismos nombres con extensión `.sh`:
+
+```bash
+MASM_DIR=/c/masm32 ./ejecutar_test.sh test/tp2/generales/aritmetica.txt
+MASM_DIR=/c/masm32 ./test_todos.sh
+MASM_DIR=/c/masm32 ./test_individual.sh test/tp2/generales/aritmetica.txt
+```
+
+#### `test_individual.bat`
+
+Un solo `.txt`. Borra `.obj` y `.exe` previos (no el `.asm`), oculta la salida del compilador y de MASM, e informa `OK` o `SKIP` por etapa. No ejecuta el `.exe`:
+
+```bat
+.\test_individual.bat test\tp2\generales\aritmetica.txt
+```
+
+#### `test_todos.bat`
+
+Todos los `.txt` bajo `test/`. Misma limpieza y mismas etapas. `ASM SKIP` es esperable en casos inválidos. El script no falla el proceso por esos skips y no ejecuta los `.exe`:
+
+```bat
+.\test_todos.bat
+```
+
+Una lista de rutas que llegan a `.exe` (compilador sin errores, MASM y link), agrupadas por carpeta, está en `tests_con_exe.md`.
+
+---
 
 ## Requisitos para correrlo
 
-Hace falta un JDK, con `javac` y `java`. El proyecto se probó con OpenJDK 21. No usa librerías externas: el parser ya está generado en `Parser.java`, así que no hace falta instalar BYACC/J para ejecutarlo.
-
-Los archivos `.class` no están en el repositorio. Quien clone el proyecto los genera al compilar.
+Ver la sección [Cómo compilar un fuente hasta `.exe`](#cómo-compilar-un-fuente-hasta-exe-windows--masm32). El paquete incluye `compilador.exe`, `compilador.jar` y el JRE en `jre/`. **No hace falta un JDK ni compilar los fuentes Java.**
 
 ## Cómo correrlo
 
-Desde la raíz del proyecto:
+Desde la carpeta que contiene `compilador.exe`:
 
-```bash
-javac -encoding UTF-8 -d . *.java "acciones semanticas"/*.java otras_acciones/*.java
-java Main test/tp2/generales/00_programa_valido.txt
+```bat
+compilador.exe test\tp2\generales\aritmetica.txt
 ```
 
-El argumento de `java Main` es la ruta del archivo fuente a compilar. Si no se pasa ninguna, el programa busca `input.txt` en la raíz.
+El argumento es la ruta del archivo fuente. Si no se pasa ninguno, el programa busca `input.txt` en la carpeta actual. Eso alcanza para ver la consola y, si no hay errores, el `.asm`. Para listing detallado, `.obj`, `.exe` y ejecutar el programa si se genera, usar `ejecutar_test.bat`. Los Pasos 2 a 4 cubren el pipeline a mano.
 
-El repositorio incluye la carpeta `test`, con casos de prueba en archivos de texto:
+### Catálogo de `test/`
 
-- `test/tp1/` cubre el analizador léxico: constantes `ulongint` y `doublef` (dentro y fuera de rango, y los formatos del real), identificadores, palabras reservadas, cadenas y comentarios, tanto válidos como inválidos.
-- `test/tp2/generales/` cubre el analizador sintáctico: un programa válido y los errores sintácticos previstos, como la falta de nombre de programa, de `begin`, de `end`, de `;` o de paréntesis.
-- `test/semantica/` agrupa las verificaciones semánticas por área: `estructuras/` (`if`/`begin`/`end`, `repeat`/`while`), `asignaciones/` (asignación en expresiones, unarios, bordes de rango), `atributos_herencia/` (atributos, herencia múltiple, ámbito), `enums/` (enumeraciones), `conversion/` (conversión explícita `todf`) y `parametros/` (orden de evaluación de parámetros).
-- `test/e2e/` contiene pruebas end-to-end con programas más extensos: `operaciones_aritmeticas.txt` (varias operaciones aritméticas con `ulongint` y `doublef`), `formatos_doublef.txt` (asignaciones y operaciones con todos los formatos de constante `doublef`, incluidos exponentes `d+` y `d-`), `herencia_atributos_doublef.txt` (jerarquía de herencia, atributos, conversión `todf` y suma de tipos distintos), `programa_extenso_300.txt` (~300 líneas con operaciones aritméticas, conversiones, impresiones y clases con herencia) y `comentario_extenso.txt` (mismo programa dentro de un comentario multilínea `{{ ... }}`).
-- `test/chequeos_ejecucion/` contiene pruebas de chequeos en tiempo de ejecución con múltiples casos por categoría: `overflow_suma_enteros_*` (overflow de suma de enteros: sin overflow, en límite, literal desborda, variables desbordan, encadenada), `resta_enteros_*` (resta de enteros: sin resultado negativo, resultado cero, resultado negativo, desde variables, encadenada), `overflow_producto_doublef_*` (overflow por producto de doublef: finito, grande finito, desborda, máximo por dos) y `asignacion_enum_*` (asignación de valor fuera de rango a variable enum: válido, inválido, doublef válido, doublef inválido).
+Cada caso es un `.txt` del lenguaje. Cualquiera se puede pasar a `compilador.exe` o a `ejecutar_test.bat`. Los inválidos se prueban en la consola (errores) y **no** deben generar `.asm`. Los válidos siguen hasta `.exe` si MASM y el link aceptan el `.asm`.
 
-Cualquier archivo de esas carpetas se puede pasar como argumento. Por ejemplo:
+- `test/tp1/` — léxico: constantes `ulongint` y `doublef` (rango y formato), identificadores, palabras reservadas, cadenas y comentarios; válidos e inválidos. Casi todos cortan en el compilador.
+- `test/tp2/` — sintaxis y reglas del grupo. `generales/` mezcla programas válidos (`aritmetica.txt`, `00_programa_valido.txt`, …) con errores previstos (falta de nombre, `begin`, `end`, `;`, paréntesis, etc.). El resto: `verificacion_r17_asig_expresiones/`, `verificacion_r19_param_reales/`, `verificacion_r23_enums/`, `verificacion_r33_conversion/`.
+- `test/semantica/` — semántica y codegen de `if`/`repeat`, asignaciones y clases: `estructuras/`, `asignaciones/`, `atributos_herencia/` (incluye funciones anidadas: `08_prueba_funcion_anidada.txt`).
+- `test/test_tp_4/` — casos de generación (TP4): `Control_flujo_comparadores/`, `Funciones_y_metodos/` (llamadas y funciones anidadas invocadas: `13_funciones_anidadas_invocadas.txt`), `Objetos_atributos/`, `Salida_consola/`, `Integracion/`, `herencia_circular/`. Detalle de reglas en `test/test_tp_4/guia.md`.
+- `test/e2e/` — programas más largos que combinan varios temas (comentarios, `doublef`, herencia, aritmética).
+- `test/chequeos_ejecucion/` — el `.exe` **sí** se genera; el fallo es en runtime (overflow de suma, producto `doublef`, resta negativa, enum inválido). El código de salida distinto de 0 es el resultado esperado.
 
-```bash
-java Main test/tp1/verificacion_constantes_ulongint/limites_validos.txt
-java Main test/semantica/estructuras/una_sentencia.txt
+Ejemplos:
+
+```bat
+compilador.exe test\tp1\verificacion_constantes_ulongint\05_limites_validos.txt
+compilador.exe test\semantica\estructuras\01_repeat_simple.txt
 ```
 
-
-## Guía de pruebas
-
-El archivo `guia.md` en la raíz del repositorio detalla, para cada regla semántica asignada (R13, R17, R19, R23, R25, R28, R31, R33) y cada chequeo de ejecución (b, e, f, h), las reglas de testing específicas y las rutas exactas de los archivos de prueba que las implementan.
-
-## Pendiente
-
-**Errores no abarcados en pruebas de ejecución (MASM/Windows):**
-
-Los casos de prueba que involucran declaraciones de funciones y métodos (ubicados en `test_tp_4/Funciones_y_metodos/` y, en particular, `test_tp_4/Integracion/03_recursion_factorial_metodo.txt`) presentan fallos en tiempo de ejecución o salidas inesperadas. La causa es una limitación en la ordenación de la salida generada dentro de la sección `.code` del archivo Assembler: las funciones y métodos se declaran antes del bloque principal, por lo que sus tercetos quedan al inicio de la estructura intermedia. Al traducirlos de forma secuencial sin reordenar los bloques delimitados por los operadores `FUNCION` o `METODO` ni insertar una bifurcación inicial hacia el cuerpo principal, el punto de entrada del ejecutable ingresa directamente al prólogo de la primera subrutina definida. En consecuencia, el marco de pila `call stack` se inicializa con los registros `EBP` y `ESP` del programa principal sin que haya mediado una instrucción `CALL` que apile una dirección de retorno válida, provocando el desequilibrio de la pila al alcanzar el retorno de la función.
-
-**Solución arquitectónica propuesta:** emitir el bloque de sentencias ejecutables de `main` en primer término (o anteponer un salto incondicional al punto de entrada principal) y relegar las definiciones de subrutinas al final de la sección de código, garantizando que cada invocación construya y destruya su propio stack frame mediante `CALL` y `RET`.
-
-**Documentación incompleta:**
-
-Debido a la priorización en la resolución de chequeos semánticos, manejo de clases, generación de código intermedio y controles en tiempo de ejecución, no se completó con el nivel de profundidad deseado la documentación de ciertas secciones transversales de la segunda entrega: el detalle exhaustivo de la traducción a Assembler, el esquema de name mangling, la sistematización de los casos de prueba y las conclusiones finales. Estos quedan identificados como los principales puntos de mejora para el cierre integral del compilador.
+```bat
+.\ejecutar_test.bat test\test_tp_4\Funciones_y_metodos\13_funciones_anidadas_invocadas.txt
+```

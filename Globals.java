@@ -1,10 +1,11 @@
 public class Globals {
     public static EntradaTabla yylval;
     public static int numeroLinea = 1;
-    public static String AMBITO_ACTUAL = "MAIN";
+
+    public static String AMBITO_ACTUAL = "main";
 
     public static final int IDENTIFICADOR = 300;
-    public static final int ASIGNACION = 301; // ':='
+    public static final int ASIGNACION = 301;
     public static final int CONSTANTE_NUMERICA = 302;
     public static final int CADENA = 303;
     public static final int MAYOR_IGUAL = 304;

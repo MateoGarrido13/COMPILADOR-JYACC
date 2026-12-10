@@ -52,7 +52,6 @@ public class ContextoRegla {
         return comoLista(valor(indice));
     }
 
-
     public static EntradaTabla comoEntrada(Object valor) {
         if (valor instanceof EntradaTabla) {
             return (EntradaTabla) valor;

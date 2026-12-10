@@ -1,0 +1,11 @@
+{{ TP1: comentarios multilinea alineados. Se espera que el lexico reconozca y descarte por completo los comentarios de doble llave incluso cuando aparecen alineados uno al lado del otro o en columnas consecutivas, sin afectar al codigo fuente que los rodea. }}
+prog
+ulongint x, y;
+{{ comentario alineado 1 }} {{ comentario alineado 2 }} {{ comentario alineado 3 }}
+begin
+    {{ comentario antes de la asignacion }}
+    x := 10$ul;
+    {{ comentario despues de la asignacion }}
+    y := 20$ul;
+    pout({ok});
+end

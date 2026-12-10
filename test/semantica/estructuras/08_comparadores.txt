@@ -3,35 +3,44 @@
    Cada BF salta a su etiqueta, puesta despues del cuerpo.
    label_6 queda delante de la asignacion final.
    Esperado:
-   1. (>, a, b)
-   2. (BF, [1], label_1)
-   3. (:=, k, 1$ul)
-   4. (label_1, --, --)
-   5. (<, a, b)
-   6. (BF, [5], label_2)
-   7. (:=, k, 2$ul)
-   8. (label_2, --, --)
-   9. (>=, a, b)
-   10. (BF, [9], label_3)
-   11. (:=, k, 3$ul)
-   12. (label_3, --, --)
-   13. (<=, a, b)
-   14. (BF, [13], label_4)
-   15. (:=, k, 4$ul)
-   16. (label_4, --, --)
-   17. (==, a, b)
-   18. (BF, [17], label_5)
-   19. (:=, k, 5$ul)
-   20. (label_5, --, --)
-   21. (!=, a, b)
-   22. (BF, [21], label_6)
-   23. (:=, k, 6$ul)
-   24. (label_6, --, --)
-   25. (:=, x, k)
+   1. (PROGRAMA, --, --)
+   2. (:=, a:main, 1$ul)
+   3. (:=, b:main, 2$ul)
+   4. (:=, k:main, 0$ul)
+   5. (>, a:main, b:main)
+   6. (BF, [5], label_1)
+   7. (:=, k:main, 1$ul)
+   8. (label_1, --, --)
+   9. (<, a:main, b:main)
+   10. (BF, [9], label_2)
+   11. (:=, k:main, 2$ul)
+   12. (label_2, --, --)
+   13. (>=, a:main, b:main)
+   14. (BF, [13], label_3)
+   15. (:=, k:main, 3$ul)
+   16. (label_3, --, --)
+   17. (<=, a:main, b:main)
+   18. (BF, [17], label_4)
+   19. (:=, k:main, 4$ul)
+   20. (label_4, --, --)
+   21. (==, a:main, b:main)
+   22. (BF, [21], label_5)
+   23. (:=, k:main, 5$ul)
+   24. (label_5, --, --)
+   25. (!=, a:main, b:main)
+   26. (BF, [25], label_6)
+   27. (:=, k:main, 6$ul)
+   28. (label_6, --, --)
+   29. (:=, x:main, k:main)
+   30. (pout, x:main, --)
+   31. (FIN_PROGRAMA, --, --)
    Sin errores. }}
 prog
 ulongint a, b, k, x;
 begin
+    a := 1$ul;
+    b := 2$ul;
+    k := 0$ul;
     if (a > b)
         k := 1$ul;
     end_if;
@@ -51,4 +60,5 @@ begin
         k := 6$ul;
     end_if;
     x := k;
+    pout(x);
 end

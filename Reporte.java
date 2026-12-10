@@ -1,5 +1,5 @@
-
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class Reporte {
@@ -81,12 +81,23 @@ public class Reporte {
 
     public String contenidoErrores() {
         StringBuilder texto = new StringBuilder();
-        for (Mensaje mensaje : errores) {
+        for (Mensaje mensaje : ordenadosPorLinea(errores)) {
             texto.append(mensaje.formateado("Error")).append("\n");
         }
-        for (Mensaje mensaje : warnings) {
+        return texto.toString();
+    }
+
+    public String contenidoAdvertencias() {
+        StringBuilder texto = new StringBuilder();
+        for (Mensaje mensaje : ordenadosPorLinea(warnings)) {
             texto.append(mensaje.formateado("Warning")).append("\n");
         }
         return texto.toString();
+    }
+
+    private List<Mensaje> ordenadosPorLinea(List<Mensaje> mensajes) {
+        List<Mensaje> ordenados = new ArrayList<>(mensajes);
+        ordenados.sort(Comparator.comparingInt(mensaje -> mensaje.linea));
+        return ordenados;
     }
 }

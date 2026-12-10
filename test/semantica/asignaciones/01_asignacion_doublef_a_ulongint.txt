@@ -1,0 +1,23 @@
+{{ r17/tipo: se intenta asignar una variable doublef (b) a una variable ulongint (a), tanto directa como en combinaciones aritmeticas con variables y constantes de otro tipo. Cada asignacion donde el destino sea ulongint y el origen involucre doublef debe reportar error de tipos incompatibles y no generar terceto para esa sentencia. Las sentencias iniciales que asignan valores validos a cada variable se aceptan. }}
+prog
+ulongint a, x;
+doublef b, y;
+begin
+    a := 7$ul;
+    b := 1.5;
+    x := 3$ul;
+    y := 2.0;
+    a := b;
+    a := b + 1$ul;
+    a := 1$ul + b;
+    a := b - 2$ul;
+    a := 2$ul - b;
+    a := b * 3$ul;
+    a := 3$ul * b;
+    a := b / 4$ul;
+    a := 4$ul / b;
+    a := -b;
+    a := (b + y) * x;
+    pout(a);
+    pout(b);
+end

@@ -61,6 +61,7 @@ public class LectorFuente {
         try {
             lector.close();
         } catch (IOException e) {
+
         }
         lector = null;
     }
@@ -85,6 +86,7 @@ public class LectorFuente {
                 linea = null;
                 return false;
             }
+
             linea = leida + '\n';
             posicion = 0;
             numeroDeLinea++;
